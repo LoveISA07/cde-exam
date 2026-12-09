@@ -1238,33 +1238,47 @@
         </div>
       </div>
 
-      <!-- 2. 核心刷題模式矩陣 (10 題快刷 & 20 題特訓) -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-bottom: 16px;">
+      <!-- 2. 核心刷題模式矩陣 (10 題快刷 & 20 題特訓 & 100 題模擬考) -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-bottom: 16px;">
         <!-- Mode A: Commute 10-Q Quiz -->
-        <div class="card mode-card" style="margin-bottom: 0; border-top: 3px solid #0284c7;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900);">通勤極速快刷（10 題）</h3>
-            <span class="badge" style="background: #e0f2fe; color: #0369a1;">約 5 分鐘</span>
+        <div class="card mode-card" style="margin-bottom: 0; border-top: 3px solid #0284c7; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--slate-900);">通勤極速快刷（10 題）</h3>
+            <span class="badge" style="background: #e0f2fe; color: #0369a1; white-space: nowrap;">約 5 分鐘</span>
           </div>
           <p style="font-size: 0.88rem; color: var(--slate-600); margin-bottom: 18px; line-height: 1.6;">
             通勤空檔、午休零碎時間首選。隨機抽樣 10 題，隨答隨評，每答一題即時揭曉黃金題解與速記考點。
           </p>
-          <button class="btn btn-primary" style="width: 100%; background: #0284c7; border-radius: 8px; padding: 11px;" onclick="startQuickQuiz(10, '通勤極速快刷（10 題隨機）')">
+          <button class="btn btn-primary" style="width: 100%; margin-top: auto; background: #0284c7; border-radius: 8px; padding: 11px;" onclick="startQuickQuiz(10, '通勤極速快刷（10 題隨機）')">
             開始 10 題快刷
           </button>
         </div>
 
         <!-- Mode B: Daily 20-Q Quiz -->
-        <div class="card mode-card" style="margin-bottom: 0; border-top: 3px solid #059669;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900);">每日精選特訓（20 題）</h3>
-            <span class="badge" style="background: #dcfce7; color: #15803d;">每日達標</span>
+        <div class="card mode-card" style="margin-bottom: 0; border-top: 3px solid #059669; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--slate-900);">每日精選特訓（20 題）</h3>
+            <span class="badge" style="background: #dcfce7; color: #15803d; white-space: nowrap;">每日達標</span>
           </div>
           <p style="font-size: 0.88rem; color: var(--slate-600); margin-bottom: 18px; line-height: 1.6;">
             跨 30 章節平衡抽樣 20 題，每日例行手感維護，隨答隨評，完成即刻達成當日基本刷題目標。
           </p>
-          <button class="btn btn-success" style="width: 100%; background: #059669; border-radius: 8px; padding: 11px;" onclick="startQuickQuiz(20, '每日精選特訓（20 題核心精選）')">
+          <button class="btn btn-success" style="width: 100%; margin-top: auto; background: #059669; border-radius: 8px; padding: 11px;" onclick="startQuickQuiz(20, '每日精選特訓（20 題核心精選）')">
             開始 20 題特訓
+          </button>
+        </div>
+
+        <!-- Mode C: Full 100-Q Mock Exam -->
+        <div class="card mode-card" style="margin-bottom: 0; border-top: 3px solid #7c3aed; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--slate-900);">全真大考模擬考（100 題）</h3>
+            <span class="badge" style="background: #f3e8ff; color: #6d28d9; white-space: nowrap;">限時 100 分</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--slate-600); margin-bottom: 18px; line-height: 1.6;">
+            比照官方正式大考規格，跨 30 章節分層抽樣 100 題、60 分及格，交卷後提供完整雷達分析與錯題詳解。
+          </p>
+          <button class="btn" style="width: 100%; margin-top: auto; background: #7c3aed; color: white; font-weight: 700; border-radius: 8px; padding: 11px;" onclick="openFullExamModal()">
+            進入 100 題模擬考
           </button>
         </div>
       </div>
@@ -1844,7 +1858,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.5 (最新標準版)</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.6 (最新標準版)</span> ｜ 
         永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
       </div>
     </div>
