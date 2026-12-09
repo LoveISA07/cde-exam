@@ -909,21 +909,60 @@
     }
     .community-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       margin-top: 12px;
+      align-items: start;
     }
     .shared-note-box {
       background: #f0fdf4;
       border: 1.5px solid #bbf7d0;
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 10px 12px;
     }
     .discussion-box {
       background: #eff6ff;
       border: 1.5px solid #bfdbfe;
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 10px 12px;
+    }
+    .community-grid details > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .community-grid details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .community-grid details > summary::after {
+      content: '▼';
+      font-size: 0.72rem;
+      opacity: 0.7;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    .community-grid details[open] > summary::after {
+      transform: rotate(180deg);
+    }
+    .community-grid details[open] > summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(100, 116, 139, 0.3);
+    }
+    @media (max-width: 640px) {
+      .community-grid details[open] {
+        grid-column: 1 / -1;
+      }
+      .community-grid details > summary {
+        font-size: 0.82rem;
+      }
     }
     .note-card-item {
       background: white;
@@ -1806,7 +1845,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.3 (最新標準版)</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.4 (最新標準版)</span> ｜ 
         永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
       </div>
     </div>
@@ -37871,13 +37910,13 @@
 
           <!-- Row 2: Similar Questions Linking Removed per User Request -->
 
-          <!-- Row 3: Shared Notes & Discussions -->
+          <!-- Row 3: Shared Notes & Discussions (Collapsible Side-by-Side, Collapsed by Default) -->
           <div class="community-grid">
             <!-- Left: Collaborative & Private Notes -->
-            <div class="shared-note-box">
-              <div style="font-weight: 800; color: #166534; font-size: 0.92rem; margin-bottom: 8px;">
-                考友共筆精華與個人筆記
-              </div>
+            <details id="notes-details-${qid}" class="shared-note-box">
+              <summary style="color: #166534;">
+                <span>考友共筆精華與個人筆記${(sNotes.length + (pNote.trim() ? 1 : 0)) > 0 ? ` (${sNotes.length + (pNote.trim() ? 1 : 0)})` : ''}</span>
+              </summary>
               <div id="notes-list-${qid}">
                 ${notesListHtml}
               </div>
@@ -37893,26 +37932,26 @@
                   </button>
                 </div>
               </div>
-            </div>
+            </details>
 
             <!-- Right: Discussion Board with Next-Line Reply -->
-            <div class="discussion-box">
-              <div style="font-weight: 800; color: #1e40af; font-size: 0.92rem; margin-bottom: 8px;">
-                考友討論串（開放提問・支援下一行回覆）
-              </div>
+            <details id="disc-details-${qid}" class="discussion-box">
+              <summary style="color: #1e40af;">
+                <span>考友討論串（開放提問・支援下一行回覆）${threads.length > 0 ? ` (${threads.length})` : ''}</span>
+              </summary>
               <div id="disc-list-${qid}">
                 ${discListHtml}
               </div>
               <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #93c5fd;">
-                <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
                   <input type="text" id="disc-author-${qid}" value="${escapeHtml(userNickname)}" placeholder="您的暱稱" style="width: 110px; padding: 6px 8px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 0.8rem; background: white;">
-                  <input type="text" id="disc-input-${qid}" placeholder="題解看不懂或想討論？在此輸入問題..." style="flex: 1; padding: 6px 10px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 0.84rem; background: white;" onkeydown="if(event.key==='Enter') submitNewDiscussion('${qid}')">
+                  <input type="text" id="disc-input-${qid}" placeholder="題解看不懂或想討論？在此輸入問題..." style="flex: 1; min-width: 140px; padding: 6px 10px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 0.84rem; background: white;" onkeydown="if(event.key==='Enter') submitNewDiscussion('${qid}')">
                   <button type="button" class="btn btn-primary btn-sm" style="padding: 5px 12px; font-size: 0.8rem; font-weight: 800;" onclick="submitNewDiscussion('${qid}')">
                     留言
                   </button>
                 </div>
               </div>
-            </div>
+            </details>
           </div>
         </div>
       `;
@@ -37921,7 +37960,17 @@
     function refreshQuestionFooterDOM(qid) {
       const el = document.getElementById(`q-footer-${qid}`);
       if (el) {
+        const notesOpen = Boolean(document.getElementById(`notes-details-${qid}`)?.open);
+        const discOpen = Boolean(document.getElementById(`disc-details-${qid}`)?.open);
         el.outerHTML = renderQuestionInteractiveFooter(qid);
+        if (notesOpen) {
+          const nd = document.getElementById(`notes-details-${qid}`);
+          if (nd) nd.open = true;
+        }
+        if (discOpen) {
+          const dd = document.getElementById(`disc-details-${qid}`);
+          if (dd) dd.open = true;
+        }
       }
     }
 
