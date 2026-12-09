@@ -1793,7 +1793,7 @@
       <div style="font-weight: 800; color: var(--slate-700); margin-bottom: 8px; font-size: 0.9rem;">【版權與免責聲明】</div>
       <div>本測驗模擬平台由專業醫事人員獨立編寫，旨在提供醫護同仁臨床糖尿病照護知能研討與學術自修使用。試題內容彙整自公開臨床模擬案例與歷屆考生學習回憶。本站所有題解均依我國《著作權法》第 52 條及第 65 條合理引用醫學指引文獻，並依法明示出處。本平台與社團法人中華民國糖尿病衛教學會（TACD）無任何官方商業隸屬或官方授權關係，學會正版教材請逕向官方管道購買。</div>
       <div style="margin-top: 14px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.07.1 (最新標準版)</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.1 (最新標準版)</span> ｜ 
         永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
       </div>
     </div>
@@ -36415,7 +36415,49 @@
       }
     }
 
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+    }
+
+    function showInAppBrowserNoticeIfNeeded() {
+      if (!isInAppBrowser() || document.getElementById('inapp-browser-banner')) return;
+      const bar = document.createElement('div');
+      bar.id = 'inapp-browser-banner';
+      bar.style.cssText = 'position: sticky; top: 0; z-index: 9999; background: #fef3c7; border-bottom: 1.5px solid #f59e0b; color: #92400e; padding: 10px 14px; font-size: 0.84rem; line-height: 1.5; display: flex; justify-content: space-between; align-items: center; gap: 10px;';
+      bar.innerHTML = `
+        <div><strong>📱 瀏覽器提醒：</strong>偵測到您正在使用 LINE／社群內建瀏覽器，Google 登入可能會被系統封鎖。請點選畫面角落「⋯」選擇<strong>「以預設瀏覽器（Safari／Chrome）開啟」</strong>即可順暢登入與購買！</div>
+        <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #92400e; font-weight: 800; font-size: 1.1rem; cursor: pointer; padding: 2px 6px;">✕</button>
+      `;
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+
+    function handlePaymentReturnParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const payStatus = params.get('payment');
+        if (payStatus === 'success' || payStatus === 'return') {
+          showToast('🎉 感謝購買！系統正在自動開通您的 VIP 權限，請稍候數秒...');
+          setTimeout(() => { checkEmailVipAndPaymentConfig().then(updateVipUI); }, 1500);
+          params.delete('payment');
+          const newQs = params.toString();
+          const cleanUrl = window.location.pathname + (newQs ? '?' + newQs : '') + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+        } else if (payStatus === 'check') {
+          showToast('若您已完成付款，系統將自動為您開通 VIP（可點擊刷新狀態確認）');
+          params.delete('payment');
+          const newQs = params.toString();
+          const cleanUrl = window.location.pathname + (newQs ? '?' + newQs : '') + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+        }
+      } catch (e) {}
+    }
+
     function handleGoogleSignIn() {
+      if (isInAppBrowser()) {
+        alert("【請改用外部瀏覽器開啟】\nGoogle 安全機制會封鎖 LINE／FB／IG 內建瀏覽器的登入功能。\n\n請點擊畫面右下角（或右上角）的「⋯」選單，選擇「以預設瀏覽器（Safari 或 Chrome）開啟」後，即可正常登入 Google！");
+        return;
+      }
       if (!window.firebase || !firebaseAuth) {
         alert("Firebase 模組載入中，請稍候 3 秒後重試！");
         return;
@@ -38519,7 +38561,10 @@
         const vipSnap = await firestoreDb.collection('cde_vip_emails').doc(emailKey).get();
         if (vipSnap.exists) {
           const vd = vipSnap.data() || {};
-          if (vd.vipUntil) {
+          if (vd.revoked === true) {
+            currentVipUntilMs = 0;
+            currentVipPlan = '';
+          } else if (vd.vipUntil) {
             const ms = new Date(vd.vipUntil).getTime();
             if (!isNaN(ms) && ms > currentVipUntilMs) {
               currentVipUntilMs = ms;
@@ -38529,14 +38574,11 @@
                 vipUntil: new Date(ms).toISOString(),
                 vipPlan: currentVipPlan
               }, { merge: true });
-            } else if (vd.revoked === true && ms <= Date.now()) {
-              currentVipUntilMs = 0;
-              currentVipPlan = '';
             }
           }
         }
 
-        // 3. Attach real-time listener on cde_vip_emails/{emailKey} for instant auto-unlock after NewebPay webhook
+        // 3. Attach real-time listener on cde_vip_emails/{emailKey} for instant auto-unlock & revoke sync
         if (vipEmailUnsubscribe) {
           try { vipEmailUnsubscribe(); } catch (e) {}
           vipEmailUnsubscribe = null;
@@ -38544,6 +38586,17 @@
         vipEmailUnsubscribe = firestoreDb.collection('cde_vip_emails').doc(emailKey).onSnapshot(snap => {
           if (!snap.exists) return;
           const sd = snap.data() || {};
+          if (sd.revoked === true) {
+            if (currentVipUntilMs > 0) {
+              currentVipUntilMs = 0;
+              currentVipPlan = '';
+              updateVipUI();
+              if (document.getElementById('screen-study-browser')?.classList.contains('active')) {
+                renderBrowserPage();
+              }
+            }
+            return;
+          }
           if (sd.vipUntil) {
             const sms = new Date(sd.vipUntil).getTime();
             const wasVip = currentVipUntilMs > Date.now();
@@ -38900,7 +38953,7 @@
     async function loadAdminUsersList() {
       if (!firestoreDb) return;
       try {
-        const snap = await firestoreDb.collection('cde_users').limit(200).get();
+        const snap = await firestoreDb.collection('cde_users').limit(1000).get();
         const usersMap = new Map();
         snap.forEach(doc => {
           const d = doc.data() || {};
@@ -38916,7 +38969,7 @@
           }
         });
 
-        const vipSnap = await firestoreDb.collection('cde_vip_emails').limit(200).get();
+        const vipSnap = await firestoreDb.collection('cde_vip_emails').limit(1000).get();
         vipSnap.forEach(doc => {
           const d = doc.data() || {};
           const em = (d.email || doc.id).toLowerCase();
@@ -38982,13 +39035,25 @@
           updatedBy: currentAuthUser ? currentAuthUser.email : 'admin'
         }, { merge: true });
 
-        // Also update any matching user doc in cde_users
+        // Also update any matching user doc in cde_users (fallback to Firestore query if not in cache)
         const matchedUser = adminUsersCache.find(u => u.email && u.email.toLowerCase() === email && u.uid);
         if (matchedUser && matchedUser.uid) {
           await firestoreDb.collection('cde_users').doc(matchedUser.uid).set({
             vipUntil: newVipUntilIso,
             vipPlan: days > 0 ? planLabel : ''
           }, { merge: true });
+        } else {
+          try {
+            const qSnap = await firestoreDb.collection('cde_users').where('email', '==', email).limit(5).get();
+            for (const doc of qSnap.docs) {
+              await firestoreDb.collection('cde_users').doc(doc.id).set({
+                vipUntil: newVipUntilIso,
+                vipPlan: days > 0 ? planLabel : ''
+              }, { merge: true });
+            }
+          } catch (qErr) {
+            console.warn('Fallback cde_users sync notice:', qErr);
+          }
         }
 
         if (currentAuthUser && currentAuthUser.email && currentAuthUser.email.toLowerCase() === email) {
@@ -39078,8 +39143,59 @@
       showToast(adminPreviewFreeMode ? '已切換為「免費體驗視角」預覽' : '已恢復「管理員 VIP 完整視角」');
     }
 
+    function buildAdminUsersRowsHtml(searchKw = '') {
+      const kw = String(searchKw || '').trim().toLowerCase();
+      const filteredUsers = adminUsersCache.filter(u => {
+        if (!kw) return true;
+        return String(u.email).toLowerCase().includes(kw) || String(u.displayName).toLowerCase().includes(kw);
+      });
+
+      if (filteredUsers.length === 0) {
+        return `<tr><td colspan="4" style="text-align: center; padding: 18px; color: var(--slate-500);">目前尚無符合的會員紀錄，您可直接在上方輸入學員 Google Email 進行預先開通！</td></tr>`;
+      }
+
+      return filteredUsers.map(u => {
+        const expMs = u.vipUntil ? new Date(u.vipUntil).getTime() : 0;
+        const active = expMs > Date.now();
+        const rem = active ? Math.ceil((expMs - Date.now()) / (1000 * 60 * 60 * 24)) : 0;
+        return `
+          <tr style="border-bottom: 1px solid var(--slate-200);">
+            <td style="padding: 10px 8px;">
+              <div style="font-weight: 800; color: var(--slate-900); font-size: 0.88rem;">${escapeHtml(u.email)}</div>
+              <div style="font-size: 0.76rem; color: var(--slate-500);">${escapeHtml(u.displayName)}</div>
+            </td>
+            <td style="padding: 10px 8px;">
+              ${active
+                ? `<span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 800;">VIP 有效（剩 ${rem} 天）</span><div style="font-size: 0.74rem; color: var(--slate-500); margin-top: 2px;">到期：${u.vipUntil.slice(0, 10)}</div>`
+                : `<span class="badge" style="background: var(--slate-100); color: var(--slate-600);">免費體驗 (10題)</span>`
+              }
+            </td>
+            <td style="padding: 10px 8px; text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-sm" style="background: #d97706; color: white; font-weight: 800; padding: 5px 10px; font-size: 0.76rem; border-radius: 6px; margin-right: 4px;" onclick="grantVipByEmail('${escapeHtml(u.email)}', 30, '1個月VIP(110元)')">
+                +1個月 (30天)
+              </button>
+              <button type="button" class="btn btn-sm" style="background: #b45309; color: white; font-weight: 800; padding: 5px 10px; font-size: 0.76rem; border-radius: 6px; margin-right: 4px;" onclick="grantVipByEmail('${escapeHtml(u.email)}', 60, '2個月VIP(200元)')">
+                +2個月 (60天)
+              </button>
+              ${active ? `<button type="button" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #fca5a5; padding: 5px 8px; font-size: 0.74rem; border-radius: 6px;" onclick="grantVipByEmail('${escapeHtml(u.email)}', 0, '')">取消</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterAdminUsersTableOnly() {
+      const tbody = document.getElementById('admin-vip-users-tbody');
+      const kw = document.getElementById('admin-vip-search')?.value || '';
+      if (tbody) tbody.innerHTML = buildAdminUsersRowsHtml(kw);
+    }
+
     async function renderVipAdminTab(body) {
-      const hasBoundAdmins = Array.isArray(paymentConfig.adminEmails) && paymentConfig.adminEmails.length > 0;
+      const effectiveAdmins = Array.from(new Set([
+        ...BUILTIN_ADMIN_EMAILS,
+        ...(Array.isArray(paymentConfig.adminEmails) ? paymentConfig.adminEmails.map(x => String(x).toLowerCase()) : [])
+      ]));
+      const hasBoundAdmins = effectiveAdmins.length > 0;
       const isAdmin = isCurrentUserAdmin();
 
       if (hasBoundAdmins && !isAdmin) {
@@ -39097,48 +39213,14 @@
       }
 
       const searchKw = (document.getElementById('admin-vip-search')?.value || '').trim().toLowerCase();
-      const filteredUsers = adminUsersCache.filter(u => {
-        if (!searchKw) return true;
-        return String(u.email).toLowerCase().includes(searchKw) || String(u.displayName).toLowerCase().includes(searchKw);
-      });
-
-      const usersRowsHtml = filteredUsers.length === 0
-        ? `<tr><td colspan="4" style="text-align: center; padding: 18px; color: var(--slate-500);">目前尚無符合的會員紀錄，您可直接在上方輸入學員 Google Email 進行預先開通！</td></tr>`
-        : filteredUsers.map(u => {
-            const expMs = u.vipUntil ? new Date(u.vipUntil).getTime() : 0;
-            const active = expMs > Date.now();
-            const rem = active ? Math.ceil((expMs - Date.now()) / (1000 * 60 * 60 * 24)) : 0;
-            return `
-              <tr style="border-bottom: 1px solid var(--slate-200);">
-                <td style="padding: 10px 8px;">
-                  <div style="font-weight: 800; color: var(--slate-900); font-size: 0.88rem;">${escapeHtml(u.email)}</div>
-                  <div style="font-size: 0.76rem; color: var(--slate-500);">${escapeHtml(u.displayName)}</div>
-                </td>
-                <td style="padding: 10px 8px;">
-                  ${active
-                    ? `<span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 800;">VIP 有效（剩 ${rem} 天）</span><div style="font-size: 0.74rem; color: var(--slate-500); margin-top: 2px;">到期：${u.vipUntil.slice(0, 10)}</div>`
-                    : `<span class="badge" style="background: var(--slate-100); color: var(--slate-600);">免費體驗 (10題)</span>`
-                  }
-                </td>
-                <td style="padding: 10px 8px; text-align: right; white-space: nowrap;">
-                  <button type="button" class="btn btn-sm" style="background: #d97706; color: white; font-weight: 800; padding: 5px 10px; font-size: 0.76rem; border-radius: 6px; margin-right: 4px;" onclick="grantVipByEmail('${escapeHtml(u.email)}', 30, '1個月VIP(110元)')">
-                    +1個月 (30天)
-                  </button>
-                  <button type="button" class="btn btn-sm" style="background: #b45309; color: white; font-weight: 800; padding: 5px 10px; font-size: 0.76rem; border-radius: 6px; margin-right: 4px;" onclick="grantVipByEmail('${escapeHtml(u.email)}', 60, '2個月VIP(200元)')">
-                    +2個月 (60天)
-                  </button>
-                  ${active ? `<button type="button" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #fca5a5; padding: 5px 8px; font-size: 0.74rem; border-radius: 6px;" onclick="grantVipByEmail('${escapeHtml(u.email)}', 0, '')">取消</button>` : ''}
-                </td>
-              </tr>
-            `;
-          }).join('');
+      const usersRowsHtml = buildAdminUsersRowsHtml(searchKw);
 
       body.innerHTML = `
         <!-- 0. 管理員綁定與免費體驗視角切換 -->
         <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div style="font-size: 0.83rem; color: #1e3a8a;">
             <strong>管理員權限：</strong>
-            ${hasBoundAdmins ? `已綁定管理員（${escapeHtml(paymentConfig.adminEmails.join(', '))}）` : '尚未綁定管理員信箱，請先登入您的 Google 帳號並點擊右側按鈕完成綁定'}
+            ${hasBoundAdmins ? `已綁定管理員（${escapeHtml(effectiveAdmins.join(', '))}）` : '尚未綁定管理員信箱，請先登入您的 Google 帳號並點擊右側按鈕完成綁定'}
           </div>
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
             <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; color: #1e40af; cursor: pointer;">
@@ -39175,7 +39257,7 @@
               Google 登入會員名單（共 ${adminUsersCache.length} 位）
             </div>
             <div style="display: flex; gap: 6px;">
-              <input type="text" id="admin-vip-search" value="${escapeHtml(searchKw)}" placeholder="搜尋信箱或姓名..." style="padding: 5px 10px; border: 1px solid var(--slate-300); border-radius: 6px; font-size: 0.82rem;" oninput="renderVipAdminTab(document.getElementById('community-admin-body'))">
+              <input type="text" id="admin-vip-search" value="${escapeHtml(searchKw)}" placeholder="搜尋信箱或姓名..." style="padding: 5px 10px; border: 1px solid var(--slate-300); border-radius: 6px; font-size: 0.82rem;" oninput="filterAdminUsersTableOnly()">
               <button type="button" class="btn btn-outline btn-sm" style="padding: 5px 10px; font-size: 0.78rem;" onclick="loadAdminUsersList().then(() => renderCommunityAdminBody())">重新整理名單</button>
             </div>
           </div>
@@ -39188,7 +39270,7 @@
                   <th style="padding: 8px; text-align: right;">一鍵開通 / 管理</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="admin-vip-users-tbody">
                 ${usersRowsHtml}
               </tbody>
             </table>
@@ -39228,6 +39310,8 @@
     }
 
     // Initialize Dashboard on Page Load
+    showInAppBrowserNoticeIfNeeded();
+    handlePaymentReturnParams();
     loadDashboardState();
     loadCommunityAndBookmarkState();
     loadPracticePreferences();
