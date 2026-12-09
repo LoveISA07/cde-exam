@@ -1496,12 +1496,19 @@
     <div class="container" style="max-width: 900px; padding-top: 20px; padding-bottom: 80px;">
       <!-- Filter Control Card -->
       <div class="card" style="border: 1px solid var(--slate-200); margin-bottom: 20px;">
+        <form onsubmit="event.preventDefault(); submitBrowserSearch();" style="display: flex; gap: 8px; flex-wrap: nowrap; align-items: stretch; margin-bottom: 8px;">
+          <input type="search" id="browser-search-input" enterkeyhint="search" aria-label="搜尋題庫關鍵字" placeholder="搜尋題幹、選項、詳解、口訣或題號（支援空白鍵多關鍵字，如：SGLT2 酮酸）..." style="flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 0.95rem;" oninput="onBrowserFilterChange()">
+          <button type="button" id="browser-search-clear-btn" class="btn btn-outline" style="display: none; padding: 0 12px; border-radius: var(--radius-md); font-size: 0.88rem; white-space: nowrap; flex-shrink: 0;" onclick="clearBrowserSearch()" aria-label="清除搜尋關鍵字">清除</button>
+          <button type="submit" id="browser-search-submit-btn" class="btn btn-primary" style="padding: 0 16px; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;">搜尋</button>
+        </form>
+        <div id="browser-inline-search-status" style="font-size: 0.84rem; font-weight: 700; color: var(--slate-600); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+          <span>目前符合條件：共 <strong>1,025</strong> 題</span>
+        </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-          <input type="text" id="browser-search-input" aria-label="搜尋題庫關鍵字" placeholder="搜尋題幹、選項、詳解、口訣或題號（例如：620、Pioglitazone、酮酸、尼龍線）..." style="flex: 1; min-width: 240px; padding: 10px 14px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 0.95rem;" oninput="onBrowserFilterChange()">
-          <select id="browser-chapter-select" aria-label="篩選課本章節" style="padding: 10px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 0.9rem; background: white;" onchange="onBrowserFilterChange()">
+          <select id="browser-chapter-select" aria-label="篩選課本章節" style="flex: 1; min-width: 160px; padding: 10px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 0.9rem; background: white;" onchange="onBrowserFilterChange()">
             <option value="ALL">全部 30 章節</option>
           </select>
-          <select id="browser-concept-select" aria-label="篩選臨床概念" style="padding: 10px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 0.9rem; background: white;" onchange="onBrowserFilterChange()">
+          <select id="browser-concept-select" aria-label="篩選臨床概念" style="flex: 1; min-width: 160px; padding: 10px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 0.9rem; background: white;" onchange="onBrowserFilterChange()">
             <option value="ALL">全部 17 大臨床概念</option>
           </select>
         </div>
@@ -1799,7 +1806,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.2 (最新標準版)</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.3 (最新標準版)</span> ｜ 
         永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
       </div>
     </div>
@@ -38165,6 +38172,33 @@
       onBrowserFilterChange();
     }
 
+    function submitBrowserSearch() {
+      onBrowserFilterChange();
+      const inp = document.getElementById('browser-search-input');
+      if (inp) inp.blur();
+      setTimeout(() => {
+        const pagTop = document.getElementById('browser-pagination-top');
+        const target = (pagTop && pagTop.innerHTML.trim())
+          ? pagTop
+          : document.getElementById('browser-cards-container');
+        if (target) {
+          const stickyBar = document.querySelector('#screen-study-browser .sticky-bar');
+          const offset = (stickyBar ? stickyBar.getBoundingClientRect().height : 60) + 12;
+          const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+      }, 80);
+    }
+
+    function clearBrowserSearch() {
+      const inp = document.getElementById('browser-search-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      onBrowserFilterChange();
+    }
+
     function onBrowserFilterChange() {
       ['ALL', 'WRONG', 'BOOKMARK', 'NOTES', 'ISSUES'].forEach(s => {
         const btn = document.getElementById(`b-scope-${s}`);
@@ -38181,7 +38215,11 @@
         }
       });
 
-      const kw = (document.getElementById('browser-search-input')?.value || '').trim().toLowerCase();
+      const rawKw = (document.getElementById('browser-search-input')?.value || '').trim();
+      const kwTokens = rawKw.toLowerCase().split(/\s+/).filter(Boolean);
+      const clearBtn = document.getElementById('browser-search-clear-btn');
+      if (clearBtn) clearBtn.style.display = rawKw ? 'inline-flex' : 'none';
+
       const ch = document.getElementById('browser-chapter-select')?.value || 'ALL';
       const concept = document.getElementById('browser-concept-select')?.value || 'ALL';
 
@@ -38204,17 +38242,36 @@
 
         if (concept !== 'ALL' && !(q.concept_tags || []).includes(concept)) return false;
 
-        if (kw) {
+        if (kwTokens.length > 0) {
           const p4pStr = q.orig_p4p_num ? `第 ${q.orig_p4p_num} 題 ${q.orig_p4p_num}` : '';
-          const searchable = `${q.id} ${p4pStr} ${q.stem} ${q.options.join(' ')} ${q.explanation} ${q.memory_core}`.toLowerCase();
-          if (!searchable.includes(kw)) return false;
+          const searchable = `${q.id} ${p4pStr} ${q.stem} ${(q.options || []).join(' ')} ${q.explanation || ''} ${q.memory_core || ''}`.toLowerCase();
+          if (!kwTokens.every(tok => searchable.includes(tok))) return false;
         }
         return true;
       });
 
       browserCurrentPage = 1;
+      const hitCount = browserFilteredQuestions.length;
       const countBadge = document.getElementById('browser-result-count');
-      if (countBadge) countBadge.innerText = `共 ${browserFilteredQuestions.length} 題`;
+      if (countBadge) countBadge.innerText = `共 ${hitCount} 題`;
+
+      const inlineStatus = document.getElementById('browser-inline-search-status');
+      if (inlineStatus) {
+        if (rawKw) {
+          const safeKw = typeof escapeHtml === 'function' ? escapeHtml(rawKw) : rawKw.replace(/[&<>"']/g, '');
+          if (hitCount > 0) {
+            inlineStatus.style.color = 'var(--primary)';
+            inlineStatus.innerHTML = `<span>關鍵字「${safeKw}」：找到 <strong>${hitCount}</strong> 題</span><span style="font-size: 0.78rem; color: var(--slate-500); font-weight: 500;">點「搜尋」可收起鍵盤並跳至結果</span>`;
+          } else {
+            inlineStatus.style.color = '#dc2626';
+            inlineStatus.innerHTML = `<span>關鍵字「${safeKw}」：找不到符合的題目（0 題）</span>`;
+          }
+        } else {
+          inlineStatus.style.color = 'var(--slate-600)';
+          inlineStatus.innerHTML = `<span>目前符合條件：共 <strong>${hitCount}</strong> 題</span>`;
+        }
+      }
+
       renderBrowserPage();
     }
 
