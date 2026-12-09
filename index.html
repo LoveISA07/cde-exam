@@ -833,22 +833,21 @@
       margin-bottom: 14px;
     }
     .concept-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: #f3e8ff;
-      color: #6d28d9;
-      border: 1px solid #ddd6fe;
+      display: inline;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.82rem;
+      font-weight: 500;
+      background: transparent;
+      color: var(--slate-700);
+      border: none;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 0.15s ease;
     }
     .concept-pill:hover {
-      background: #7c3aed;
-      color: white;
+      background: transparent;
+      color: var(--slate-900);
+      text-decoration: underline;
     }
     .btn-star {
       display: inline-flex;
@@ -1561,7 +1560,7 @@
             <button class="btn btn-outline btn-sm" id="b-scope-ISSUES" onclick="setBrowserScope('ISSUES')">有問題回報</button>
           </div>
           <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 700; color: var(--slate-700); cursor: pointer;">
-            <input type="checkbox" id="browser-show-ans-toggle" checked onchange="renderBrowserPage()">
+            <input type="checkbox" id="browser-show-ans-toggle" onchange="renderBrowserPage()">
             直接展開答案與黃金詳解（背題讀書模式）
           </label>
         </div>
@@ -1845,7 +1844,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.4 (最新標準版)</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.09.5 (最新標準版)</span> ｜ 
         永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
       </div>
     </div>
@@ -37772,11 +37771,7 @@
       if (!q) return '';
 
       const starred = isBookmarked(qid);
-      const conceptPillsHtml = (q.concept_tags || []).map(tag => `
-        <span class="concept-pill" onclick="openStudyBrowser('ALL', 'ALL', '${tag}')" title="點擊撈出此概念所有相關題目">
-          ${cleanDisplayText(tag)}
-        </span>
-      `).join('');
+      const conceptPillsHtml = (q.concept_tags || []).map(tag => `<span class="concept-pill" onclick="openStudyBrowser('ALL', 'ALL', '${tag}')" title="點擊撈出此概念所有相關題目">${cleanDisplayText(tag)}</span>`).join('<span style="color: var(--slate-400); margin: 0 4px;">｜</span>');
 
       // 1. Similar Questions (相似題目串聯)
       const simIds = q.similar_ids || [];
@@ -38349,7 +38344,7 @@
 
       const startIdx = (browserCurrentPage - 1) * BROWSER_PAGE_SIZE;
       const pageItems = browserFilteredQuestions.slice(startIdx, startIdx + BROWSER_PAGE_SIZE);
-      const showAnsDirectly = document.getElementById('browser-show-ans-toggle')?.checked ?? true;
+      const showAnsDirectly = document.getElementById('browser-show-ans-toggle')?.checked ?? false;
 
       const pagHtml = `
         <div style="font-size: 0.88rem; color: var(--slate-600); font-weight: 700;">
@@ -38424,7 +38419,7 @@
             <div class="options-group">${optsHtml}</div>
             ${!showAnsDirectly ? `
               <div style="margin-top: 10px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('b-exp-${q.id}').style.display='block'; this.style.display='none';">
+                <button type="button" class="btn btn-primary btn-sm" style="font-weight: 700; padding: 7px 14px; border-radius: var(--radius-sm);" onclick="document.getElementById('b-exp-${q.id}').style.display='block'; this.style.display='none';">
                   點擊揭曉答案與黃金詳解
                 </button>
               </div>
