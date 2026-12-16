@@ -1124,7 +1124,7 @@
       <div class="nav-container">
         <div class="nav-brand" role="button" tabindex="0" onclick="showScreen('screen-landing')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showScreen('screen-landing');}" title="返回主頁面">
           <span class="brand-title">CDE 筆試自學題庫</span>
-          <span class="brand-badge">2026 核心標準</span>
+          <span class="brand-badge">2026 核心課本</span>
         </div>
         <div class="nav-actions">
           <button class="nav-btn" onclick="openChaptersModal()" title="30 章節單元精準突破">
@@ -1268,17 +1268,17 @@
           </button>
         </div>
 
-        <!-- Mode C: Full 100-Q Mock Exam -->
+        <!-- Mode C: Full Mock Exam (CDE 100-Q / Shared Care 50-Q) -->
         <div class="card mode-card" style="margin-bottom: 0; border-top: 3px solid #7c3aed; display: flex; flex-direction: column;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px;">
-            <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--slate-900);">全真大考模擬考（100 題）</h3>
-            <span class="badge" style="background: #f3e8ff; color: #6d28d9; white-space: nowrap;">限時 85 分</span>
+            <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--slate-900);">全真大考模擬考</h3>
+            <span class="badge" style="background: #f3e8ff; color: #6d28d9; white-space: nowrap;">CDE / 共照網</span>
           </div>
           <p style="font-size: 0.88rem; color: var(--slate-600); margin-bottom: 18px; line-height: 1.6;">
-            比照官方正式大考規格，跨 30 章節分層抽樣 100 題、60 分及格，交卷後提供完整雷達分析與錯題詳解。
+            支援「衛教學會 CDE（100 題／85 分）」與「共照網電腦考試（50 題／80 分）」雙模式，交卷後提供弱點分析與詳解。
           </p>
           <button class="btn" style="width: 100%; margin-top: auto; background: #7c3aed; color: white; font-weight: 700; border-radius: 8px; padding: 11px;" onclick="openFullExamModal()">
-            進入 100 題模擬考
+            選擇模擬考模式
           </button>
         </div>
       </div>
@@ -1649,44 +1649,49 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: 100-Q FULL EXAM ==================== -->
-  <div class="modal-backdrop" id="modal-full-exam" role="dialog" aria-modal="true" aria-label="全真大考 100 題模擬測驗" onclick="if(event.target===this) closeFullExamModal()">
-    <div class="modal-card" style="max-width: 560px; width: 95%;">
+  <!-- ==================== MODAL: FULL EXAM MODE SELECTOR (CDE / 共照網) ==================== -->
+  <div class="modal-backdrop" id="modal-full-exam" role="dialog" aria-modal="true" aria-label="選擇全真模擬考模式" onclick="if(event.target===this) closeFullExamModal()">
+    <div class="modal-card" style="max-width: 640px; width: 95%;">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slate-200); padding-bottom: 12px; margin-bottom: 16px;">
         <div>
-          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--slate-900);">全真大考 100 題模擬測驗</h3>
-          <div style="font-size: 0.8rem; color: var(--slate-500);">比照官方正式大考規格・30 章節全覆蓋分層抽樣</div>
+          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--slate-900);">選擇全真模擬考模式</h3>
+          <div style="font-size: 0.8rem; color: var(--slate-500);">比照官方筆試規格・皆採 2026 核心課本 30 章節均勻分層抽樣</div>
         </div>
         <button style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--slate-500);" onclick="closeFullExamModal()" aria-label="關閉視窗">✕</button>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px;">
-        <div style="background: var(--slate-50); padding: 12px; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--slate-200);">
-          <div style="font-size: 0.8rem; color: var(--slate-500);">試卷題數</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: var(--primary);">100 題</div>
-          <div style="font-size: 0.75rem; color: var(--slate-500);">每章 3~4 題均勻分佈</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px;">
+        <!-- Option 1: CDE 100-Q / 85 min -->
+        <div style="background: #faf5ff; border: 1.5px solid #d8b4fe; border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px;">
+            <span style="font-size: 1.02rem; font-weight: 800; color: #581c87;">衛教學會（CDE）筆試</span>
+            <span class="badge" style="background: #f3e8ff; color: #6d28d9;">100 題</span>
+          </div>
+          <div style="font-size: 0.84rem; color: var(--slate-700); line-height: 1.7; margin-bottom: 14px;">
+            <div>・<strong>試卷題數：</strong>100 題（每題 1 分，60 分及格）</div>
+            <div>・<strong>作答時間：</strong>85 分鐘實質作答（預留 15 分鐘模擬劃卡檢查）</div>
+            <div>・<strong>題庫分佈：</strong>全書 30 章節均勻覆蓋</div>
+          </div>
+          <button class="btn" style="width: 100%; margin-top: auto; background: #7c3aed; color: white; font-weight: 700; font-size: 0.94rem; padding: 11px 16px; border-radius: 8px;" onclick="closeFullExamModal(); startExam('CDE');">
+            開始 CDE 100 題模擬考
+          </button>
         </div>
-        <div style="background: var(--slate-50); padding: 12px; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--slate-200);">
-          <div style="font-size: 0.8rem; color: var(--slate-500);">實質作答時間</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: var(--primary);">85 分鐘</div>
-          <div style="font-size: 0.75rem; color: var(--slate-500);">題號導覽答題卡</div>
-        </div>
-        <div style="background: var(--slate-50); padding: 12px; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--slate-200);">
-          <div style="font-size: 0.8rem; color: var(--slate-500);">及格標準</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: var(--success);">60 分及格</div>
-          <div style="font-size: 0.75rem; color: var(--slate-500);">每題 1 分，答錯不倒扣</div>
-        </div>
-        <div style="background: var(--slate-50); padding: 12px; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--slate-200);">
-          <div style="font-size: 0.8rem; color: var(--slate-500);">題庫題量</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: var(--slate-700);">1,025 題</div>
-          <div style="font-size: 0.75rem; color: var(--slate-500);">2026 核心標準題源</div>
-        </div>
-      </div>
 
-      <div style="text-align: center;">
-        <button class="btn btn-primary" style="font-size: 1.02rem; padding: 12px 32px; border-radius: 8px; width: 100%;" onclick="closeFullExamModal(); startExam();">
-          開始 100 題模擬測驗
-        </button>
+        <!-- Option 2: 共照網 50-Q / 80 min -->
+        <div style="background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px;">
+            <span style="font-size: 1.02rem; font-weight: 800; color: #0c4a6e;">糖尿病共同照護網（共照網）</span>
+            <span class="badge" style="background: #e0f2fe; color: #0369a1;">50 題</span>
+          </div>
+          <div style="font-size: 0.84rem; color: var(--slate-700); line-height: 1.7; margin-bottom: 14px;">
+            <div>・<strong>試卷題數：</strong>50 題（每題 2 分，60 分及格、不倒扣）</div>
+            <div>・<strong>作答時間：</strong>80 分鐘完整電腦考試時間（無須縮短）</div>
+            <div>・<strong>題庫分佈：</strong>全書 30 章節隨機均勻抽樣</div>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; margin-top: auto; background: #0284c7; color: white; font-weight: 700; font-size: 0.94rem; padding: 11px 16px; border-radius: 8px;" onclick="closeFullExamModal(); startExam('SHARED_CARE');">
+            開始共照網 50 題模擬考
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1858,7 +1863,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.16.1 (最新標準版)</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.16.2 (最新標準版)</span> ｜ 
         永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
       </div>
     </div>
@@ -35324,32 +35329,52 @@
   <!-- ==================== APPLICATION UI & ENGINE LOGIC ==================== -->
   <script id="cde-app-engine">
     // State Variables
+    const EXAM_MODES = {
+      CDE: {
+        key: 'CDE',
+        title: '衛教學會（CDE）筆試模擬考',
+        questionCount: 100,
+        durationMinutes: 85,
+        pointsPerQuestion: 1,
+        passBadgeText: '恭喜及格！達到衛教學會 CDE 認證標準（得分率 ≧ 60%）',
+        exportLabel: '衛教學會（CDE）全真 100 題隨機模擬考試（全書 30 章覆蓋・85 分鐘實質作答）'
+      },
+      SHARED_CARE: {
+        key: 'SHARED_CARE',
+        title: '糖尿病共同照護網筆試模擬考',
+        questionCount: 50,
+        durationMinutes: 80,
+        pointsPerQuestion: 2,
+        passBadgeText: '恭喜及格！達到糖尿病共同照護網認證標準（得分率 ≧ 60%）',
+        exportLabel: '糖尿病共同照護網 50 題電腦隨機模擬考試（每題 2 分・80 分鐘完整作答）'
+      }
+    };
+    let currentExamMode = 'CDE';
     let currentQuestions = [];
     let userAnswers = {}; // { qIndex: "A" / "B" / "C" / "D" }
     let currentPage = 1;
-    const totalPages = 10;
+    let totalPages = 10;
     const PAGE_SIZE = 10;
     let startTime = 0;
-    const examDurationMs = 85 * 60 * 1000; // 85 minutes
+    let examDurationMs = 85 * 60 * 1000;
     let timerCheckInterval = null;
     let examSubmitted = false;
     let examResultData = null;
     let currentReviewFilter = 'ALL';
 
-    // Stratified 100-Question Sampling:
-    // Guarantees all 30 chapters are represented in EVERY single exam attempt!
-    // 30 chapters x 3 questions = 90 questions
-    // + 10 questions from top 10 heavy chapters = 100 questions
-    function sampleQuestions() {
+    // Stratified Sampling across all 30 chapters (supports 100-Q CDE and 50-Q Shared Care)
+    function sampleQuestions(targetCount = 100) {
       const chMap = {};
       QUESTIONS_DATA.forEach(q => {
         if (!chMap[q.chapter]) chMap[q.chapter] = [];
         chMap[q.chapter].push(q);
       });
 
-      // Sort chapters by pool size descending to find top 10 heavy chapters
       const sortedChapters = Object.keys(chMap).sort((a, b) => chMap[b].length - chMap[a].length);
-      const top10Heavy = new Set(sortedChapters.slice(0, 10));
+      const chapterCount = sortedChapters.length;
+      const basePerCh = Math.floor(targetCount / chapterCount);
+      const remainder = targetCount % chapterCount;
+      const heavyChapters = new Set(sortedChapters.slice(0, remainder));
 
       const sampled = [];
 
@@ -35359,33 +35384,37 @@
           const j = Math.floor(Math.random() * (i + 1));
           [list[i], list[j]] = [list[j], list[i]];
         }
-        const takeCount = top10Heavy.has(ch) ? 4 : 3;
+        const takeCount = basePerCh + (heavyChapters.has(ch) ? 1 : 0);
         sampled.push(...list.slice(0, takeCount));
       });
 
-      // Shuffle the 100 sampled questions
+      // Shuffle the sampled questions
       for (let i = sampled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [sampled[i], sampled[j]] = [sampled[j], sampled[i]];
       }
 
-      return sampled.slice(0, 100);
+      return sampled.slice(0, targetCount);
     }
 
-    // Start Exam Function
-    function startExam() {
+    // Start Exam Function (modeKey: 'CDE' | 'SHARED_CARE')
+    function startExam(modeKey = 'CDE') {
       closeFullExamModal();
+      const cfg = EXAM_MODES[modeKey] || EXAM_MODES.CDE;
+      currentExamMode = cfg.key;
       if (!isUserVip()) {
-        openVipPurchaseModal('2M', '「全真 100 題計時模擬測驗」為 VIP 會員專用功能！開通 VIP 即可無限次進行大考模擬與弱點診斷。');
+        openVipPurchaseModal('2M', `「${cfg.title}（${cfg.questionCount} 題）」為 VIP 會員專用功能！開通 VIP 即可無限次進行大考模擬與弱點診斷。`);
         return;
       }
-      currentQuestions = sampleQuestions();
+      currentQuestions = sampleQuestions(cfg.questionCount);
+      totalPages = Math.ceil(currentQuestions.length / PAGE_SIZE);
+      examDurationMs = cfg.durationMinutes * 60 * 1000;
       userAnswers = {};
       currentPage = 1;
       examSubmitted = false;
 
       // Update Header & Drawer UI
-      document.getElementById('btn-open-drawer').innerText = '題號導覽 (1~100)';
+      document.getElementById('btn-open-drawer').innerText = `題號導覽 (1~${currentQuestions.length})`;
       updateAnsweredCount();
 
       // Render Questions & Palette
@@ -35396,7 +35425,7 @@
       // Show Exam Screen
       showScreen('screen-exam');
 
-      // Start Hidden 85-minute Timer
+      // Start Hidden Exam Timer
       startTime = Date.now();
       if (timerCheckInterval) clearInterval(timerCheckInterval);
       timerCheckInterval = setInterval(checkExamTimer, 1000);
@@ -35418,7 +35447,8 @@
       const elapsed = Date.now() - startTime;
       if (elapsed >= examDurationMs) {
         clearInterval(timerCheckInterval);
-        alert('⏰ 考試時間已達 85 分鐘，系統已自動強制交卷！');
+        const cfg = EXAM_MODES[currentExamMode] || EXAM_MODES.CDE;
+        alert(`⏰ 考試時間已達 ${cfg.durationMinutes} 分鐘，系統已自動強制交卷！`);
         confirmSubmitExam();
       }
     }
@@ -35606,7 +35636,7 @@
       } else {
         msgEl.innerHTML = `
           <div style="background: var(--success-light); color: var(--success); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 12px; font-weight: 600;">
-            ✓ 太棒了！您已全數完成 100 題作答。
+            ✓ 太棒了！您已全數完成 ${currentQuestions.length} 題作答。
           </div>
           <p>送出後將立即結算總分、產生 10 大臨床核心單元弱點診斷報告與逐題詳解。是否確定交卷？</p>
         `;
@@ -35629,6 +35659,7 @@
 
     // Grading & Analytics
     function gradeExam() {
+      const cfg = EXAM_MODES[currentExamMode] || EXAM_MODES.CDE;
       let score = 0;
       let correctCount = 0;
       let wrongCount = 0; // Answered but wrong
@@ -35655,7 +35686,7 @@
           unansweredCount += 1;
           unitStats[u].unansweredCount += 1;
         } else if (ans === q.answer) {
-          score += 1;
+          score += cfg.pointsPerQuestion;
           correctCount += 1;
         } else {
           wrongCount += 1;
@@ -35672,8 +35703,9 @@
       addMistakesFromExam(currentQuestions, userAnswers);
 
       examResultData = {
+        examMode: cfg.key,
         score,
-        totalQuestions: 100,
+        totalQuestions: currentQuestions.length,
         correctCount,
         wrongCount,
         unansweredCount,
@@ -35689,12 +35721,13 @@
 
     function renderResultsScreen() {
       const data = examResultData;
-      const total = 100;
+      const cfg = EXAM_MODES[data.examMode] || EXAM_MODES.CDE;
+      const maxScore = 100;
       const passThreshold = 60;
       const percentage = data.score.toFixed(1);
 
-      document.getElementById('res-score-display').innerText = `${data.score} / ${total} 分`;
-      document.getElementById('res-percentage-display').innerText = `得分率：${percentage}% ｜ 及格門檻：${passThreshold} 分 (60%)`;
+      document.getElementById('res-score-display').innerText = `${data.score} / ${maxScore} 分`;
+      document.getElementById('res-percentage-display').innerText = `${cfg.title}（${data.totalQuestions} 題）｜ 得分率：${percentage}% ｜ 及格門檻：${passThreshold} 分`;
       document.getElementById('res-correct-count').innerText = data.correctCount + ' 題';
       document.getElementById('res-wrong-count').innerText = data.wrongCount + ' 題';
       document.getElementById('res-unanswered-count').innerText = data.unansweredCount + ' 題';
@@ -35702,7 +35735,7 @@
       // Pass Badge
       const passEl = document.getElementById('res-pass-badge');
       if (data.score >= passThreshold) {
-        passEl.innerHTML = `<span class="badge badge-success" style="font-size: 1.1rem; padding: 6px 18px;">恭喜及格！達到 CDE 認證標準（得分率 ≧ 60%）</span>`;
+        passEl.innerHTML = `<span class="badge badge-success" style="font-size: 1.1rem; padding: 6px 18px;">${cfg.passBadgeText}</span>`;
       } else {
         passEl.innerHTML = `<span class="badge badge-danger" style="font-size: 1.1rem; padding: 6px 18px;">尚未及格（及格門檻 60 分），請針對弱點章節強化！</span>`;
       }
@@ -35751,7 +35784,7 @@
       });
 
       // Filter button counts
-      document.getElementById('filter-all').innerText = `全部 (100)`;
+      document.getElementById('filter-all').innerText = `全部 (${data.totalQuestions})`;
       document.getElementById('filter-wrong').innerText = `答錯 (${data.wrongCount})`;
       document.getElementById('filter-unanswered').innerText = `未作答 (${data.unansweredCount})`;
       document.getElementById('filter-correct').innerText = `答對 (${data.correctCount})`;
@@ -35876,11 +35909,12 @@
     // Export .txt file
     function exportWrongNotes() {
       const data = examResultData;
+      const cfg = EXAM_MODES[data.examMode] || EXAM_MODES.CDE;
       let text = "=======================================================\n";
       text += "  糖尿病共同照護網（CDE）筆試模擬測驗 — 錯題弱點加強筆記\n";
       text += "=======================================================\n";
       text += `測驗日期：${new Date().toLocaleString()}\n`;
-      text += "測驗試卷：全真大考 100 題隨機模擬考試 (全書 30 章覆蓋)\n";
+      text += `測驗試卷：${cfg.exportLabel}\n`;
       text += `總分：${data.score} 分 / 100 分 (及格標準 60 分)\n`;
       text += `答對：${data.correctCount} 題 ｜ 知識答錯：${data.wrongCount} 題 ｜ 未作答：${data.unansweredCount} 題\n\n`;
 
@@ -36014,8 +36048,9 @@
     }
 
     function restartExam() {
-      if (confirm('確定要結束本次測驗，重新展開一輪全新 100 題隨機測驗嗎？')) {
-        startExam();
+      const cfg = EXAM_MODES[currentExamMode] || EXAM_MODES.CDE;
+      if (confirm(`確定要結束本次測驗，重新展開一輪全新 ${cfg.questionCount} 題（${cfg.title}）隨機測驗嗎？`)) {
+        startExam(currentExamMode);
       }
     }
 
