@@ -1841,6 +1841,75 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: USER GUIDE & EXAM STRATEGY ==================== -->
+  <div class="modal-backdrop" id="modal-user-guide" role="dialog" aria-modal="true" aria-label="使用教學與 CDE／共照網高效備考攻略" onclick="if(event.target===this) closeUserGuideModal()">
+    <div class="modal-card" style="max-width: 720px; width: 95%; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--slate-200); padding-bottom: 12px; margin-bottom: 16px;">
+        <div>
+          <span class="badge badge-primary" style="margin-bottom: 6px; font-size: 0.74rem;">給忙碌醫護人員的高效上岸指南</span>
+          <h3 style="font-size: 1.24rem; font-weight: 900; color: var(--slate-900); line-height: 1.35;">CDE ＆ 共照網筆試：不用硬啃 500 頁課本，60 分穩穩上岸的使用攻略</h3>
+        </div>
+        <button style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--slate-500); padding-left: 8px;" onclick="closeUserGuideModal()" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <!-- 1. 痛點共鳴區 -->
+      <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #fcd34d; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 16px;">
+        <div style="font-weight: 800; color: #92400e; font-size: 0.96rem; margin-bottom: 6px;">臨床輪班已經夠累了，你是不是也有這些煩惱？</div>
+        <div style="font-size: 0.86rem; color: #78350f; line-height: 1.7;">
+          <div>・<strong>2026 核心課本厚達 500 多頁</strong>，下班翻兩頁就想睡，根本不知道哪裡會考？</div>
+          <div>・<strong>學會不公開官方考古題</strong>，網路找的零散題目不但過時、沒詳解，還找不到對應課本哪一章？</div>
+          <div>・<strong>跨科知識落差大</strong>（護理師怕飲食代換與腎病算式、營養師怕胰島素尖峰與藥物禁忌）？</div>
+          <div style="margin-top: 6px; font-weight: 800; color: #b45309;">👉 其實 CDE 與共照網筆試只要「60 分就及格」！用「刷題帶觀念」取代硬背磚頭書，效率直接翻倍。</div>
+        </div>
+      </div>
+
+      <!-- 2. 四大核心優勢 -->
+      <div style="font-weight: 800; color: var(--slate-900); font-size: 1rem; margin-bottom: 10px;">為什麼用這套系統比自己啃課本快 3 倍？</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-bottom: 16px;">
+        <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 12px 14px;">
+          <div style="font-weight: 800; color: var(--primary); font-size: 0.9rem; margin-bottom: 4px;">1. 1,025 題最新 2026 實戰題庫</div>
+          <div style="font-size: 0.82rem; color: var(--slate-600); line-height: 1.6;">完整收錄共照網考古題精修＋2026 最新指引原創題（SGLT2i 心腎保護、GLP-1 RA、CGM/TIR、AID 幫浦、新版食物代換），緊扣全書 30 章不漏接。</div>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 12px 14px;">
+          <div style="font-weight: 800; color: #059669; font-size: 0.9rem; margin-bottom: 4px;">2. 每題都是「濃縮課本精華」</div>
+          <div style="font-size: 0.82rem; color: var(--slate-600); line-height: 1.6;">不只給答案！每題皆附 <strong>A/B/C/D 四選項逐項剖析＋完整課本背景知識＋比較表格＋課本精準章節、小節與頁碼區間</strong>，寫一題等於讀通一個觀念。</div>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 12px 14px;">
+          <div style="font-weight: 800; color: #7c3aed; font-size: 0.9rem; margin-bottom: 4px;">3. CDE／共照網雙模式全真模考</div>
+          <div style="font-size: 0.82rem; color: var(--slate-600); line-height: 1.6;">支援 <strong>CDE（100 題／85 分）</strong>與 <strong>共照網（50 題／80 分）</strong>雙軌模擬考，交卷立即產出「10 大臨床單元弱點診斷表」，考前只補會錯的章節。</div>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 12px 14px;">
+          <div style="font-weight: 800; color: #ea580c; font-size: 0.9rem; margin-bottom: 4px;">4. 手機通勤單手刷＋雲端同步</div>
+          <div style="font-size: 0.82rem; color: var(--slate-600); line-height: 1.6;">支援「答對 0.38 秒自動跳題」、自動收錄「歷史錯題本」與「收藏本」，登入 Google 帳號後換手機、平版、電腦都能接續進度。</div>
+        </div>
+      </div>
+
+      <!-- 3. 3步驟高效上岸流程 -->
+      <div style="font-weight: 800; color: var(--slate-900); font-size: 1rem; margin-bottom: 10px;">三步驟高效備考節奏（每天只要 15～20 分鐘）</div>
+      <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 16px; font-size: 0.84rem; color: #0c4a6e; line-height: 1.75;">
+        <div><strong>Step 1｜零碎時間培養手感：</strong>通勤或午休點開「<strong>10 題極速快刷</strong>」或「<strong>20 題每日特訓</strong>」，利用答錯即停看黃金詳解的功能，快速建立跨科題感。</div>
+        <div><strong>Step 2｜弱項章節靶向突破：</strong>點上方「<strong>30 章節</strong>」或「<strong>17 概念</strong>」專攻弱科（例如單獨刷第 8 章藥物、第 3～4 章營養代換、第 23 章妊娠糖尿病），搭配「<strong>題庫搜尋</strong>」一鍵查考點。</div>
+        <div><strong>Step 3｜考前兩週全真驗收：</strong>做 2～3 回「<strong>全真模擬考（CDE / 共照網）</strong>」訓練配速，交卷後直接點「<strong>錯題二重複習</strong>」把錯題消滅到 0，穩穩突破 60 分門檻！</div>
+      </div>
+
+      <!-- 4. 免費體驗與 VIP 方案 CTA -->
+      <div style="background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1.5px solid #93c5fd; border-radius: var(--radius-md); padding: 14px 16px; text-align: center;">
+        <div style="font-weight: 800; color: var(--slate-900); font-size: 0.96rem; margin-bottom: 4px;">一杯咖啡的價格，省下數十小時整理筆記的時間</div>
+        <div style="font-size: 0.82rem; color: var(--slate-600); margin-bottom: 12px;">
+          可先免費體驗第一章精選 10 題與完整黃金詳解；確認順手後再解鎖全站 <strong>1,025 題庫＋雙模式模擬考</strong>（1 個月 <strong>110 元</strong> ／ 2 個月 <strong>200 元</strong>，平均每天不到 3.5 元）。
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline btn-sm" style="padding: 9px 16px; font-weight: 700; border-radius: 8px;" onclick="closeUserGuideModal(); openStudyBrowser('ALL');">
+            先免費體驗 10 題詳解
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" style="background: #d97706; border-color: #b45309; padding: 9px 18px; font-weight: 800; border-radius: 8px;" onclick="closeUserGuideModal(); openVipPurchaseModal('2M');">
+            立即開通 VIP 完整題庫
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== LEGAL DISCLAIMER FOOTER ==================== -->
   <footer class="app-legal-footer" style="background: #ffffff; border-top: 1px solid var(--slate-200); padding: 22px 20px; margin-top: 60px; text-align: center; color: var(--slate-500); font-size: 0.82rem; line-height: 1.65;">
     <div style="max-width: 860px; margin: 0 auto;">
@@ -1863,8 +1932,9 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.16.4 (最新標準版)</span> ｜ 
-        永久分享網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>（永遠最新・永不失效）
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.16.5</span> ｜ 
+        <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
+        永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
     </div>
   </footer>
@@ -36428,6 +36498,15 @@
     }
 
     // ==================== TOP NAVBAR & MODAL CONTROLLERS ====================
+    function openUserGuideModal() {
+      const m = document.getElementById('modal-user-guide');
+      if (m) m.style.display = 'flex';
+    }
+    function closeUserGuideModal() {
+      const m = document.getElementById('modal-user-guide');
+      if (m) m.style.display = 'none';
+    }
+
     function openChaptersModal() {
       renderChapterCards();
       const m = document.getElementById('modal-chapters');
