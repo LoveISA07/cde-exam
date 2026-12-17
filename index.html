@@ -1932,7 +1932,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.16.5</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.17.1</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -38742,8 +38742,9 @@
     let adminPreviewFreeMode = false;
 
     // 收款與 LINE 官方帳號設定（可由管理後台隨時更新並同步至雲端 cde_settings/payment）
+    const DEFAULT_NEWEBPAY_WORKER_URL = 'https://cde-newebpay-vip.milkisa.workers.dev';
     let paymentConfig = {
-      newebpayWorkerUrl: localStorage.getItem('CDE_NEWEBPAY_WORKER_URL') || '',
+      newebpayWorkerUrl: localStorage.getItem('CDE_NEWEBPAY_WORKER_URL') || DEFAULT_NEWEBPAY_WORKER_URL,
       lineUrl: localStorage.getItem('CDE_LINE_URL') || 'https://lin.ee/RXX3jyB',
       lineId: localStorage.getItem('CDE_LINE_ID') || '@753ccxmn',
       paymentNote: localStorage.getItem('CDE_PAYMENT_NOTE') || '請加入官方 LINE 帳號並傳送上方複製的「開通申請訊息」，完成匯款或 LINE Pay 後將立即為您的 Google 帳號開通 VIP 權限！',
@@ -38796,7 +38797,7 @@
         const cfgSnap = await firestoreDb.collection('cde_settings').doc('payment').get();
         if (cfgSnap.exists) {
           const d = cfgSnap.data() || {};
-          if (typeof d.newebpayWorkerUrl === 'string') paymentConfig.newebpayWorkerUrl = d.newebpayWorkerUrl;
+          if (typeof d.newebpayWorkerUrl === 'string' && d.newebpayWorkerUrl.trim()) paymentConfig.newebpayWorkerUrl = d.newebpayWorkerUrl.trim();
           if (typeof d.lineUrl === 'string') paymentConfig.lineUrl = d.lineUrl;
           if (typeof d.lineId === 'string') paymentConfig.lineId = d.lineId;
           if (typeof d.paymentNote === 'string' && d.paymentNote.trim()) paymentConfig.paymentNote = d.paymentNote;
