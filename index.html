@@ -1932,7 +1932,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.17.2</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.17.3</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -36138,6 +36138,7 @@
     const STORAGE_DAILY_GOAL_KEY = 'CDE_DAILY_GOAL_V2';
     const STORAGE_PRACTICED_IDS_KEY = 'CDE_PRACTICED_IDS_V2';
     const STORAGE_USER_ROLE_KEY = 'CDE_USER_ROLE_V2';
+    const STORAGE_LAST_UID_KEY = 'CDE_LAST_SIGNED_IN_UID_V1';
     const PRODUCTION_URL = 'https://cde.isa-studio.com/';
 
     // State Variables
@@ -36628,6 +36629,16 @@
           const newQs = params.toString();
           const cleanUrl = window.location.pathname + (newQs ? '?' + newQs : '') + window.location.hash;
           window.history.replaceState({}, '', cleanUrl);
+        } else if (payStatus === 'error') {
+          const errCode = params.get('code') || '';
+          const errMsg = params.get('msg') || '付款未完成或金流尚未開通';
+          alert(`藍新金流回傳訊息${errCode ? `（${errCode}）` : ''}：\n${errMsg}`);
+          params.delete('payment');
+          params.delete('code');
+          params.delete('msg');
+          const newQs = params.toString();
+          const cleanUrl = window.location.pathname + (newQs ? '?' + newQs : '') + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
         }
       } catch (e) {}
     }
@@ -36660,12 +36671,48 @@
         });
     }
 
-    function handleGoogleSignOut() {
+    function clearLocalPersonalProgress() {
+      clearTimeout(cloudSyncDebounceTimer);
+      persistentMistakes = [];
+      practicedIdsSet = new Set();
+      bookmarkedIdsSet = new Set();
+      privateNotesMap = {};
+      todayPracticedCount = 0;
+      dailyGoalCount = 20;
+      targetExamDateStr = '2026-11-01';
+      try {
+        [
+          STORAGE_MISTAKES_KEY,
+          STORAGE_PRACTICED_IDS_KEY,
+          STORAGE_TODAY_COUNT_KEY,
+          STORAGE_DAILY_GOAL_KEY,
+          STORAGE_TARGET_DATE_KEY,
+          'CDE_EXAM_TARGET_DATE_V2',
+          'CDE_EXAM_TARGET_DATE',
+          'targetExamDate',
+          STORAGE_BOOKMARKS_KEY,
+          STORAGE_PRIVATE_NOTES_KEY
+        ].forEach(k => localStorage.removeItem(k));
+      } catch (e) {
+        console.warn("clearLocalPersonalProgress error:", e);
+      }
+      if (typeof updateDashboardUI === 'function') updateDashboardUI();
+      if (typeof updateSpecialistBadges === 'function') updateSpecialistBadges();
+    }
+
+    async function handleGoogleSignOut() {
       if (!firebaseAuth) return;
-      if (confirm("確定要登出 Google 帳號嗎？\n（您的進度已安全保存在本地與雲端，登出後仍可繼續以訪客模式刷題）")) {
+      if (confirm("確定要登出 Google 帳號嗎？\n（系統會先將您的最新進度備份至雲端，再清空本機暫存以保護個人資料；下次登入同一帳號將自動完整還原！）")) {
         closeUserProfileModal();
+        const synced = await syncCloudProgress(false);
+        if (!synced) {
+          const forceOut = confirm("⚠️ 偵測到網路異常，最新進度尚未成功備份至雲端。\n若現在強制登出，剛才離線練習的紀錄可能會遺失。\n\n是否仍要強制登出？");
+          if (!forceOut) return;
+        }
         firebaseAuth.signOut().then(() => {
-          showToast("已安全登出 Google 帳號");
+          clearLocalPersonalProgress();
+          try { localStorage.removeItem(STORAGE_LAST_UID_KEY); } catch (_) {}
+          showToast("已安全備份至雲端並登出 Google 帳號");
         });
       }
     }
@@ -36735,9 +36782,19 @@
       if (modal) modal.style.display = 'none';
     }
 
-    // Two-way Union Merge with Firestore
+    // Two-way Union Merge with Firestore (with cross-account isolation)
     async function pullAndMergeCloudProgress() {
       if (!firestoreDb || !currentAuthUser) return;
+
+      // 防跨帳號汙染：若偵測到與上一位登入帳號不同，先清空舊帳號本機殘留，絕不合併進新帳號
+      let switchedAccount = false;
+      try {
+        const lastUid = localStorage.getItem(STORAGE_LAST_UID_KEY) || '';
+        if (lastUid && lastUid !== currentAuthUser.uid) {
+          switchedAccount = true;
+          clearLocalPersonalProgress();
+        }
+      } catch (_) {}
 
       try {
         const userDocRef = firestoreDb.collection('cde_users').doc(currentAuthUser.uid);
@@ -36772,9 +36829,25 @@
             cloudData.practicedIds.forEach(id => practicedIdsSet.add(id));
           }
 
-          // 4. Target Exam Date (Sync if cloud has custom date)
+          // 3b. Merge Private Notes (Union; cloud fills missing keys)
+          if (cloudData.privateNotesMap && typeof cloudData.privateNotesMap === 'object') {
+            Object.entries(cloudData.privateNotesMap).forEach(([qid, note]) => {
+              if (typeof note === 'string' && note.trim() && !privateNotesMap[qid]) {
+                privateNotesMap[qid] = note;
+              }
+            });
+          }
+
+          // 4. Target Exam Date & Daily Goal & Today Count
           if (cloudData.targetExamDateStr && cloudData.targetExamDateStr !== '2026-11-01') {
             targetExamDateStr = cloudData.targetExamDateStr;
+          }
+          if (typeof cloudData.dailyGoalCount === 'number' && cloudData.dailyGoalCount > 0) {
+            dailyGoalCount = cloudData.dailyGoalCount;
+          }
+          const today = new Date().toISOString().slice(0, 10);
+          if (cloudData.todayDateStr === today && typeof cloudData.todayPracticedCount === 'number') {
+            todayPracticedCount = Math.max(todayPracticedCount, cloudData.todayPracticedCount);
           }
 
           // 5. Load VIP Membership Status from cloud user doc
@@ -36786,17 +36859,19 @@
             }
           }
 
-          // Save merged data locally
+          // Save merged data locally & record active UID
+          try { localStorage.setItem(STORAGE_LAST_UID_KEY, currentAuthUser.uid); } catch (_) {}
           saveDashboardState();
           saveCommunityAndBookmarkState();
 
           lastCloudSyncTimeStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          showToast("雲端學習進度已成功雙向同步");
+          showToast(switchedAccount ? "已切換帳號並載入專屬雲端進度" : "雲端學習進度已成功雙向同步");
 
           // Write back merged union to Firestore
           syncCloudProgress(false);
         } else {
           // Document does not exist yet -> initial upload
+          try { localStorage.setItem(STORAGE_LAST_UID_KEY, currentAuthUser.uid); } catch (_) {}
           await syncCloudProgress(false);
           lastCloudSyncTimeStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           showToast("初始學習進度已成功備份至雲端");
@@ -36806,12 +36881,14 @@
       }
       await checkEmailVipAndPaymentConfig();
       updateVipUI();
+      if (typeof updateDashboardUI === 'function') updateDashboardUI();
+      if (typeof updateSpecialistBadges === 'function') updateSpecialistBadges();
     }
 
     async function syncCloudProgress(isManual) {
       if (!firestoreDb || !currentAuthUser) {
         if (isManual) alert("請先登入 Google 帳號！");
-        return;
+        return false;
       }
 
       try {
@@ -36825,6 +36902,7 @@
           persistentMistakes: persistentMistakes,
           bookmarkedIds: Array.from(bookmarkedIdsSet),
           practicedIds: Array.from(practicedIdsSet),
+          privateNotesMap: privateNotesMap,
           dailyGoalCount: dailyGoalCount,
           targetExamDateStr: targetExamDateStr,
           todayPracticedCount: todayPracticedCount,
@@ -36841,11 +36919,13 @@
           if (lastSyncEl) lastSyncEl.innerText = `上次同步：${lastCloudSyncTimeStr}`;
           showToast("雲端進度手動同步成功");
         }
+        return true;
       } catch (err) {
         console.warn("Cloud sync error:", err);
         if (isManual) {
           alert("雲端同步提醒：Firebase Firestore 資料庫可能尚未於控制台建立，目前進度已妥善保存在本機！");
         }
+        return false;
       }
     }
 
@@ -38226,33 +38306,47 @@
       refreshQuestionFooterDOM(qid);
     }
 
-    function submitQuestionIssue(qid) {
+    async function submitQuestionIssue(qid) {
+      if (!currentAuthUser) {
+        alert("請先登入 Google 帳號再送出問題回報，系統才能將您的回報即時傳送至管理員雲端看板處理！");
+        return;
+      }
       const typeEl = document.getElementById(`issue-type-${qid}`);
       const authEl = document.getElementById(`issue-author-${qid}`);
       const descEl = document.getElementById(`issue-desc-${qid}`);
 
       const issueType = typeEl ? typeEl.value : '題解看不懂 / 需要補充說明';
-      const author = (authEl && authEl.value.trim()) ? authEl.value.trim() : '熱心考友';
+      const defaultName = currentAuthUser.displayName || (currentAuthUser.email ? currentAuthUser.email.split('@')[0] : '熱心考友');
+      const author = (authEl && authEl.value.trim()) ? authEl.value.trim() : defaultName;
       const desc = (descEl && descEl.value.trim()) ? descEl.value.trim() : '';
 
       if (!desc) {
         alert("請簡述您發現的問題或疑問內容！");
         return;
       }
+      if (desc.length > 2000) {
+        alert("回報內容請精簡於 2,000 字以內！");
+        return;
+      }
       userNickname = author;
 
+      const nowIso = new Date().toISOString();
+      const randSuffix = Math.random().toString(36).slice(2, 6);
       const issueObj = {
-        id: 'issue-' + Date.now(),
+        id: `issue-${Date.now()}-${randSuffix}`,
         qid: qid,
         issueType: issueType,
         author: author,
+        uid: currentAuthUser.uid,
+        email: String(currentAuthUser.email || '').toLowerCase(),
         desc: desc,
-        date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        date: nowIso.slice(0, 16).replace('T', ' '),
+        createdAt: nowIso,
         status: 'OPEN'
       };
       reportedIssuesList.unshift(issueObj);
 
-      // Also post into the question's discussion thread so other test-takers can see and reply on the next line!
+      // Also post into the question's discussion thread locally
       if (!discussionsMap[qid]) discussionsMap[qid] = [];
       discussionsMap[qid].push({
         id: 'disc-issue-' + Date.now(),
@@ -38263,9 +38357,26 @@
       });
 
       saveCommunityAndBookmarkState();
-      sendWebhookNotification('ISSUE_REPORT', qid, author, `[${issueType}] ${desc}`);
+      if (ADMIN_NOTIFICATION_EMAIL) {
+        sendWebhookNotification('ISSUE_REPORT', qid, author, `[${issueType}] ${desc}`);
+      }
+
+      let cloudSaved = false;
+      if (firestoreDb) {
+        try {
+          await firestoreDb.collection('cde_issues').doc(issueObj.id).set(issueObj);
+          cloudSaved = true;
+        } catch (err) {
+          console.warn("Cloud issue submit failed:", err);
+        }
+      }
+
       refreshQuestionFooterDOM(qid);
-      alert(`✓ 感謝您的回報！\n\n本題（${qid}）已列入首頁「🔔 討論動態 ＆ 🚩 問題回報看板」並同步貼至本題討論串，方便管理者檢視與考友回覆！`);
+      if (cloudSaved) {
+        alert(`✓ 感謝您的回報！\n\n本題（${qid}）已即時送達管理員雲端勘誤看板，我們將儘速核對 2026 核心課本並修正！`);
+      } else {
+        alert(`✓ 已先保存在您的本機紀錄中。\n（雲端回報通道目前暫時無法連線，若屬緊急勘誤歡迎透過頁尾官方 LINE 聯繫我們！）`);
+      }
     }
 
     // 管理者通知信箱（由管理者於本機自訂，原始碼不公開敏感個人 Email）
@@ -38613,6 +38724,33 @@
     // ==================== COMMUNITY & ISSUE ADMIN MODAL ====================
     let currentAdminTab = 'ISSUES';
 
+    async function loadCloudReportedIssues(showFeedback = false) {
+      if (!firestoreDb || !currentAuthUser || !isCurrentUserAdmin()) return;
+      try {
+        const snap = await firestoreDb.collection('cde_issues').orderBy('createdAt', 'desc').limit(200).get();
+        const cloudMap = new Map();
+        snap.forEach(doc => {
+          const d = doc.data() || {};
+          cloudMap.set(doc.id, { ...d, id: doc.id, _fromCloud: true });
+        });
+        // Merge any legacy local-only reports not yet in cloud
+        reportedIssuesList.forEach(item => {
+          if (item && item.id && !cloudMap.has(item.id)) {
+            cloudMap.set(item.id, item);
+          }
+        });
+        reportedIssuesList = Array.from(cloudMap.values()).sort((a, b) =>
+          String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || ''))
+        );
+        saveCommunityAndBookmarkState();
+        if (currentAdminTab === 'ISSUES') renderCommunityAdminBody();
+        if (showFeedback) showToast(`已從雲端載入 ${snap.size} 筆考友問題回報`);
+      } catch (err) {
+        console.warn("loadCloudReportedIssues error:", err);
+        if (showFeedback) alert("讀取雲端問題回報失敗（請確認 Firebase Console 已發布最新版 firestore.rules）：" + err.message);
+      }
+    }
+
     function openCommunityAdminModal() {
       if (!currentAuthUser || !isCurrentUserAdmin()) {
         alert('此管理後台僅限系統管理員存取，請先登入管理員 Google 帳號！');
@@ -38621,6 +38759,7 @@
       const modal = document.getElementById('modal-community-admin');
       if (modal) modal.style.display = 'flex';
       switchCommunityAdminTab('VIP');
+      loadCloudReportedIssues(false);
     }
 
     function closeCommunityAdminModal() {
@@ -38637,6 +38776,9 @@
         }
       });
       renderCommunityAdminBody();
+      if (tab === 'ISSUES') {
+        loadCloudReportedIssues(false);
+      }
     }
 
     function renderCommunityAdminBody() {
@@ -38649,19 +38791,26 @@
       }
 
       if (currentAdminTab === 'ISSUES') {
+        const refreshBar = `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.84rem; color: var(--slate-600);">☁️ 雲端同步看板（共 ${reportedIssuesList.length} 筆，待處理 ${reportedIssuesList.filter(x => x.status !== 'RESOLVED').length} 筆）</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadCloudReportedIssues(true)">🔄 重新整理雲端回報</button>
+          </div>
+        `;
         if (reportedIssuesList.length === 0) {
-          body.innerHTML = `
+          body.innerHTML = refreshBar + `
             <div style="text-align: center; padding: 32px 16px; background: var(--slate-50); border-radius: var(--radius-md); border: 1px dashed var(--slate-300);">
               <div style="font-size: 2rem; margin-bottom: 8px;">✅</div>
               <div style="font-weight: 800; color: var(--slate-800); margin-bottom: 4px;">目前沒有待處理的「🚩 題目有問題」回報</div>
-              <div style="font-size: 0.86rem; color: var(--slate-500);">當考生在題目下方點擊「題目有問題回報」時，回報紀錄會顯示於此處並於後台自動發送通知。</div>
+              <div style="font-size: 0.86rem; color: var(--slate-500);">當考友在題目下方送出問題回報時，紀錄將即時寫入 Firestore 雲端並顯示於此處。</div>
             </div>
           `;
           return;
         }
-        body.innerHTML = reportedIssuesList.map((item, idx) => {
+        body.innerHTML = refreshBar + reportedIssuesList.map((item, idx) => {
           const q = QUESTION_MAP.get(item.qid) || {};
           const isResolved = item.status === 'RESOLVED';
+          const emailTag = item.email ? ` (${escapeHtml(item.email)})` : '';
           return `
             <div style="background: ${isResolved ? '#f8fafc' : '#fef2f2'}; border: 1.5px solid ${isResolved ? '#cbd5e1' : '#fca5a5'}; border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
@@ -38670,7 +38819,7 @@
                   <strong style="margin-left: 6px; color: var(--slate-900);">${item.qid}</strong>
                   <span style="font-size: 0.82rem; color: #b91c1c; font-weight: 700; margin-left: 6px;">【${escapeHtml(item.issueType)}】</span>
                 </div>
-                <span style="font-size: 0.78rem; color: var(--slate-500);">回報者：${escapeHtml(item.author)} ・ ${escapeHtml(item.date)}</span>
+                <span style="font-size: 0.78rem; color: var(--slate-500);">回報者：${escapeHtml(item.author)}${emailTag} ・ ${escapeHtml(item.date)}</span>
               </div>
               <div style="font-size: 0.86rem; color: var(--slate-600); margin-bottom: 6px;">題幹：${escapeHtml(q.stem || '')}</div>
               <div style="background: white; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--slate-200); font-size: 0.9rem; font-weight: 700; color: var(--slate-900); margin-bottom: 10px;">
@@ -38721,11 +38870,24 @@
       }
     }
 
-    function toggleIssueResolved(idx) {
-      if (!reportedIssuesList[idx]) return;
-      reportedIssuesList[idx].status = (reportedIssuesList[idx].status === 'RESOLVED') ? 'OPEN' : 'RESOLVED';
+    async function toggleIssueResolved(idx) {
+      const item = reportedIssuesList[idx];
+      if (!item) return;
+      const nextStatus = (item.status === 'RESOLVED') ? 'OPEN' : 'RESOLVED';
+      item.status = nextStatus;
       saveCommunityAndBookmarkState();
       renderCommunityAdminBody();
+      if (firestoreDb && currentAuthUser && isCurrentUserAdmin() && item.id) {
+        try {
+          await firestoreDb.collection('cde_issues').doc(item.id).update({
+            status: nextStatus,
+            resolvedAt: nextStatus === 'RESOLVED' ? new Date().toISOString() : '',
+            resolvedBy: currentAuthUser.email || ''
+          });
+        } catch (err) {
+          console.warn("Cloud issue status update notice:", err);
+        }
+      }
     }
 
     // ==================== VIP SUBSCRIPTION, FREE TRIAL 10-Q & LINE PAYMENT ENGINE ====================
