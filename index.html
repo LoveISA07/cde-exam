@@ -2137,7 +2137,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.19.1</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.19.2</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -38185,120 +38185,67 @@
 
     const CONCEPT_CARDS = {
       'CDE-EXAM-0001': `
-        <div class="cc-wrap">
-          <div class="cc-section-label">🖼️ 視覺概念圖卡（考前 3 秒速記）</div>
-          <div class="cc-card">
-            <div class="cc-header">
-              <div class="cc-header-top">
-                <div class="cc-badges">
-                  <span class="cc-badge-glass">2026 核心課本</span>
-                  <span class="cc-badge-amber">第 1 章・診斷標準</span>
-                </div>
-                <span class="cc-qid">CDE-EXAM-0001</span>
-              </div>
-              <div class="cc-title">糖尿病 4 大正式臨床診斷標準</div>
-              <div class="cc-subtitle">適用對象：未懷孕且無貧血／血紅素異常之成人（符合任一項即達標）</div>
-            </div>
-            <div class="cc-body">
-              <div class="cc-grid-2">
-                <div class="cc-metric cc-metric-blue">
-                  <div class="cc-metric-head" style="color:#2563eb;">
-                    <span>① 糖化血色素 (HbA1c)</span>
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c-3.5 4.5-6 7.5-6 10.5a6 6 0 1012 0c0-3-2.5-6-6-10.5z"/></svg>
-                  </div>
-                  <div class="cc-metric-val" style="color:#1d4ed8;">≧ 6.5%</div>
-                  <div class="cc-metric-note">須經 NGSP 認證標準化方法檢測</div>
-                </div>
-                <div class="cc-metric cc-metric-indigo">
-                  <div class="cc-metric-head" style="color:#4f46e5;">
-                    <span>② 空腹血漿葡萄糖 (FPG)</span>
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-                  </div>
-                  <div class="cc-metric-val" style="color:#4338ca;">≧ 126 <span class="cc-metric-unit">mg/dL</span></div>
-                  <div class="cc-metric-note">受試者須禁食無熱量攝取至少 8 小時</div>
-                </div>
-                <div class="cc-metric cc-metric-teal">
-                  <div class="cc-metric-head" style="color:#0d9488;">
-                    <span>③ 75g OGTT 第 2 小時</span>
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  </div>
-                  <div class="cc-metric-val" style="color:#0f766e;">≧ 200 <span class="cc-metric-unit">mg/dL</span></div>
-                  <div class="cc-metric-note">口服 75 克無水葡萄糖後 2 小時血漿值</div>
-                </div>
-                <div class="cc-metric cc-metric-emerald">
-                  <div class="cc-metric-head" style="color:#047857;">
-                    <span>④ 典型症狀 ＋ 隨機血糖</span>
-                    <span style="font-size:0.7rem; background:#059669; color:#fff; padding:1px 6px; border-radius:4px;">單次確診</span>
-                  </div>
-                  <div class="cc-metric-val" style="color:#047857;">≧ 200 <span class="cc-metric-unit">mg/dL</span></div>
-                  <div class="cc-metric-note">伴隨三多一少（多吃/多喝/多尿/體重減輕）</div>
-                </div>
-              </div>
-              <div class="cc-box">
-                <div class="cc-box-title">📌 臨床確診確認規則（必考考點）</div>
-                <div class="cc-flow">
-                  <div class="cc-flow-step" style="background:rgba(14,165,233,0.1); border:1px solid rgba(14,165,233,0.25);">
-                    僅單項 ①②③ 達標<br><span style="color:#64748b; font-weight:400;">（無典型高血糖症狀）</span>
-                  </div>
-                  <div class="cc-flow-arrow" style="color:#0284c7;">➔</div>
-                  <div class="cc-flow-step" style="background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25);">
-                    須「重複檢驗確認」<br><span style="color:#64748b; font-weight:400;">不同日重測，或同日兩項皆達標</span>
-                  </div>
-                  <div class="cc-flow-arrow" style="color:#059669;">➔</div>
-                  <div class="cc-flow-step" style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); color:#047857; font-weight:700;">
-                    正式確診糖尿病<br><span style="color:#64748b; font-weight:400;">（④ 單次即直接確診）</span>
-                  </div>
-                </div>
-              </div>
-              <div class="cc-trap">
-                <div class="cc-trap-title">⚠️ 本題易混淆陷阱（考場秒殺對比）</div>
-                <div class="cc-grid-2">
-                  <div class="cc-trap-bad">
-                    <div style="font-weight:800; color:#be123c; margin-bottom:3px;">✗ 常見陷阱（選項 A 錯在哪）</div>
-                    隨機血糖 <strong style="color:#e11d48;">≧ 180 mg/dL</strong> 伴隨症狀。<br>
-                    <span style="color:#64748b;">180 是腎糖閾值與一般住院目標上限，<strong>不是</strong>診斷切點！</span>
-                  </div>
-                  <div class="cc-trap-good">
-                    <div style="font-weight:800; color:#047857; margin-bottom:3px;">✓ 2026 核心課本正解</div>
-                    隨機血糖須 <strong style="color:#047857;">≧ 200 mg/dL</strong> 且合併典型高血糖症狀，才能單次確診。
-                  </div>
-                </div>
-              </div>
-              <div class="cc-box" style="background:#ffffff;">
-                <div class="cc-box-title">🚦 3 秒秒背：正常 vs 糖尿病前期 vs 糖尿病</div>
-                <div class="cc-grid-3">
-                  <div class="cc-tl-green">
-                    <div style="font-weight:800; color:#047857; margin-bottom:3px;">正常</div>
-                    <div>FPG &lt; 100</div>
-                    <div>OGTT &lt; 140</div>
-                    <div>A1C &lt; 5.7%</div>
-                  </div>
-                  <div class="cc-tl-amber">
-                    <div style="font-weight:800; color:#b45309; margin-bottom:3px;">糖尿病前期</div>
-                    <div>FPG 100–125</div>
-                    <div>OGTT 140–199</div>
-                    <div>A1C 5.7–6.4%</div>
-                  </div>
-                  <div class="cc-tl-red">
-                    <div style="font-weight:800; color:#be123c; margin-bottom:3px;">糖尿病確診</div>
-                    <div style="font-weight:700; color:#be123c;">FPG ≧ 126</div>
-                    <div style="font-weight:700; color:#be123c;">OGTT ≧ 200</div>
-                    <div style="font-weight:700; color:#be123c;">A1C ≧ 6.5%</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="cc-footer">
-              <span style="font-weight:700; color:#0f172a;">CDE 筆試模擬題庫系統</span>
-              <span>2026 核心課本 p.1–18 ｜ cde.isa-studio.com</span>
+        <div class="cc-wrap" style="margin-top: 6px; white-space: normal;">
+          <div style="display: inline-block; max-width: 520px; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid rgba(14, 165, 233, 0.35); box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.1); background: #ffffff;">
+            <img src="assets/cards/cde-exam-0001.webp" alt="CDE-EXAM-0001 糖尿病 4 大正式臨床診斷標準視覺概念圖卡" loading="lazy" style="display: block; width: 100%; height: auto;" />
+            <div style="padding: 8px 12px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.76rem; color: #64748b;">
+              <span>📌 2026 核心課本第 1 章・長按圖片可儲存至手機</span>
+              <span style="font-family: monospace; font-weight: 700; color: #0284c7;">CDE-EXAM-0001</span>
             </div>
           </div>
         </div>
       `
     };
 
-    function renderConceptCardHtml(qid) {
-      return CONCEPT_CARDS[qid] || '';
+    function hasConceptCard(qid) {
+      return Boolean(CONCEPT_CARDS[qid]);
+    }
+
+    function toggleInlineConceptCard(btn, targetId) {
+      const box = document.getElementById(targetId);
+      if (!box) return;
+      const isHidden = box.style.display === 'none' || box.style.display === '';
+      box.style.display = isHidden ? 'block' : 'none';
+      if (btn) {
+        btn.innerText = isHidden ? '🖼️ 收合視覺概念圖卡 ▲' : '🖼️ 視覺概念圖卡 ▼';
+      }
+    }
+
+    function renderConceptCardHtml(qid, uidSuffix) {
+      if (!CONCEPT_CARDS[qid]) return '';
+      const uid = 'cc-inline-' + qid + (uidSuffix ? '-' + uidSuffix : '-' + Math.random().toString(36).slice(2, 7));
+      return `
+        <div style="margin-top: 10px; white-space: normal;">
+          <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 6px 12px; border-radius: var(--radius-sm); border-color: #0284c7; color: #0369a1; background: #f0f9ff;" onclick="toggleInlineConceptCard(this, '${uid}')">
+            🖼️ 視覺概念圖卡 ▼
+          </button>
+          <div id="${uid}" style="display: none; margin-top: 10px;">
+            ${CONCEPT_CARDS[qid]}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleBrowserExp(qid) {
+      const expEl = document.getElementById('b-exp-' + qid);
+      const btnEl = document.getElementById('b-btn-exp-' + qid);
+      if (!expEl) return;
+      const isHidden = expEl.style.display === 'none' || expEl.style.display === '';
+      expEl.style.display = isHidden ? 'block' : 'none';
+      if (btnEl) {
+        btnEl.innerText = isHidden ? '收合答案與黃金詳解 ▲' : '點擊揭曉答案與黃金詳解 ▼';
+      }
+    }
+
+    function toggleBrowserConceptCard(qid) {
+      const ccEl = document.getElementById('b-cc-' + qid);
+      const btnEl = document.getElementById('b-btn-cc-' + qid);
+      if (!ccEl) return;
+      const isHidden = ccEl.style.display === 'none' || ccEl.style.display === '';
+      ccEl.style.display = isHidden ? 'block' : 'none';
+      if (btnEl) {
+        btnEl.innerText = isHidden ? '🖼️ 收合視覺概念圖卡 ▲' : '🖼️ 視覺概念圖卡 ▼';
+      }
     }
 
     function renderTextbookRefHtml(refStr) {
@@ -39003,11 +38950,19 @@
             </div>
             <div class="q-stem">${q.stem}</div>
             <div class="options-group">${optsHtml}</div>
-            ${!showAnsDirectly ? `
-              <div style="margin-top: 10px;">
-                <button type="button" class="btn btn-primary btn-sm" style="font-weight: 700; padding: 7px 14px; border-radius: var(--radius-sm);" onclick="document.getElementById('b-exp-${q.id}').style.display='block'; this.style.display='none';">
-                  點擊揭曉答案與黃金詳解
+            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              <button type="button" id="b-btn-exp-${q.id}" class="btn btn-primary btn-sm" style="font-weight: 700; padding: 7px 14px; border-radius: var(--radius-sm);" onclick="toggleBrowserExp('${q.id}')">
+                ${showAnsDirectly ? '收合答案與黃金詳解 ▲' : '點擊揭曉答案與黃金詳解 ▼'}
+              </button>
+              ${hasConceptCard(q.id) ? `
+                <button type="button" id="b-btn-cc-${q.id}" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 7px 14px; border-radius: var(--radius-sm); border-color: #0284c7; color: #0369a1; background: #f0f9ff;" onclick="toggleBrowserConceptCard('${q.id}')">
+                  🖼️ 視覺概念圖卡 ▼
                 </button>
+              ` : ''}
+            </div>
+            ${hasConceptCard(q.id) ? `
+              <div id="b-cc-${q.id}" style="display: none; margin-top: 12px;">
+                ${CONCEPT_CARDS[q.id]}
               </div>
             ` : ''}
             <div id="b-exp-${q.id}" style="display: ${showAnsDirectly ? 'block' : 'none'};">
@@ -39017,7 +38972,6 @@
                 </div>
                 <div style="color: var(--slate-800); line-height: 1.6; white-space: pre-line;">${q.explanation}</div>
                 ${renderTextbookRefHtml(q.textbook_ref)}
-                ${renderConceptCardHtml(q.id)}
               </div>
               <div class="memory-box">
                 <strong>核心必背考點：</strong> ${q.memory_core}
