@@ -659,6 +659,50 @@
       color: var(--slate-600);
       line-height: 1.6;
     }
+    .sc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .sc-head-text { flex: 1; min-width: 0; }
+    .sc-art {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .loc2-concept-bar {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .loc2-badge-free {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--key-blue);
+      border: 1px solid var(--key-blue);
+      border-radius: 9999px;
+      padding: 1px 8px;
+      margin-left: 6px;
+    }
+    .loc2-badge-vip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      border: 1px solid var(--slate-300);
+      border-radius: 9999px;
+      padding: 1px 8px;
+      margin-left: 6px;
+    }
     .sc-footer {
       margin-top: 18px;
       padding-top: 10px;
@@ -1994,6 +2038,9 @@
       <!-- Pagination Top -->
       <div id="browser-pagination-top" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;"></div>
 
+      <!-- 17-Concept Quick Reference Card Slot (Location 2) -->
+      <div id="browser-concept-card-slot" style="margin-bottom: 14px;"></div>
+
       <!-- Browser Cards Container -->
       <div id="browser-cards-container"></div>
 
@@ -2343,7 +2390,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.5</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.6</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -38965,6 +39012,775 @@
       return html;
     }
 
+    const CONCEPT_17_ART = {
+      dna: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M32 22C32 36 64 36 64 48C64 60 32 60 32 74" stroke="#2870C0" stroke-width="3.2" stroke-linecap="round"/><path d="M64 22C64 36 32 36 32 48C32 60 64 60 64 74" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/><line x1="36" y1="29" x2="60" y2="29" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/><line x1="39" y1="48" x2="57" y2="48" stroke="#2870C0" stroke-width="2.2" stroke-linecap="round"/><line x1="36" y1="67" x2="60" y2="67" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/></svg>`,
+      target: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M48 20C38 33 30 43 30 54C30 64 38 72 48 72C58 72 66 64 66 54C66 43 58 33 48 20Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.6" stroke-linejoin="round"/><path d="M41 55L46 60L56 48" stroke="#2870C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      plate: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><circle cx="48" cy="48" r="26" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/><path d="M48 22V74" stroke="#CBD5E1" stroke-width="1.8"/><path d="M48 48H74" stroke="#CBD5E1" stroke-width="1.8"/><path d="M48 22A26 26 0 0 0 48 74Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.2"/><circle cx="59" cy="37" r="5" fill="#DBEAFE" stroke="#2870C0" stroke-width="1.8"/></svg>`,
+      leaf: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M28 66C28 42 46 26 70 26C70 50 54 66 28 66Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 66L58 36" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><path d="M44 50H54" stroke="#2870C0" stroke-width="2" stroke-linecap="round"/></svg>`,
+      pill: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><g transform="rotate(-35 48 48)"><rect x="26" y="36" width="44" height="24" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/><path d="M48 36H58C64.6 36 70 41.4 70 48C70 54.6 64.6 60 58 60H48V36Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/></g></svg>`,
+      syringe: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><g transform="rotate(-45 48 48)"><rect x="30" y="40" width="34" height="16" rx="3" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/><line x1="64" y1="48" x2="76" y2="48" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/><line x1="20" y1="48" x2="30" y2="48" stroke="#0F172A" stroke-width="2.4"/><line x1="20" y1="42" x2="20" y2="54" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/><line x1="40" y1="40" x2="40" y2="47" stroke="#2870C0" stroke-width="1.8"/><line x1="48" y1="40" x2="48" y2="47" stroke="#2870C0" stroke-width="1.8"/><line x1="56" y1="40" x2="56" y2="47" stroke="#2870C0" stroke-width="1.8"/></g></svg>`,
+      hypo: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><circle cx="48" cy="52" r="22" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/><path d="M48 30V22M41 22H55" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/><path d="M48 52L58 43" stroke="#2870C0" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="52" r="3" fill="#DC2626"/></svg>`,
+      alert: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M48 23L73 67H23L48 23Z" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.6" stroke-linejoin="round"/><line x1="48" y1="39" x2="48" y2="53" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="60" r="2.2" fill="#DC2626"/></svg>`,
+      kidney: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M41 28C30 28 24 38 26 50C28 62 36 68 42 64C46 61 44 54 41 51C39 49 41 44 43 41C46 37 46 28 41 28Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/><path d="M55 28C66 28 72 38 70 50C68 62 60 68 54 64C50 61 52 54 55 51C57 49 55 44 53 41C50 37 50 28 55 28Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/></svg>`,
+      eye: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M20 48C27 35 37 30 48 30C59 30 69 35 76 48C69 61 59 66 48 66C37 66 27 61 20 48Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/><circle cx="48" cy="48" r="11" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.6"/><circle cx="48" cy="48" r="4" fill="#2870C0"/></svg>`,
+      foot: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M42 26C35 28 32 38 35 48C37 55 36 62 39 67C42 71 49 71 52 66C55 61 53 52 55 44C57 35 50 24 42 26Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/><circle cx="62" cy="36" r="3" fill="#2870C0"/><circle cx="66" cy="48" r="3" fill="#2870C0"/><circle cx="62" cy="60" r="3" fill="#DC2626"/></svg>`,
+      heart: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M48 70C48 70 24 55 24 39C24 31 30 26 37 26C42 26 46 29 48 33C50 29 54 26 59 26C66 26 72 31 72 39C72 55 48 70 48 70Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 46H41L45 38L51 54L55 46H64" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      run: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><circle cx="54" cy="27" r="6" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/><path d="M36 44L47 38L57 44L66 39M47 38L44 54L56 60L53 72M44 54L32 64" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      gdm: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><circle cx="46" cy="26" r="6" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.4"/><path d="M42 36C38 44 38 60 40 72M50 36C57 40 62 47 62 54C62 61 56 65 50 65V72" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/><circle cx="53" cy="54" r="5" fill="#DBEAFE" stroke="#2870C0" stroke-width="2"/></svg>`,
+      shield: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M48 22L69 30V48C69 61 60 70 48 74C36 70 27 61 27 48V30L48 22Z" fill="#EFF6FF" stroke="#2870C0" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 38V56M39 47H57" stroke="#2870C0" stroke-width="3" stroke-linecap="round"/></svg>`,
+      cgm: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><rect x="30" y="22" width="36" height="52" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/><path d="M36 52L43 45L49 49L59 36" stroke="#2870C0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="35" y1="62" x2="61" y2="62" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/></svg>`,
+      ttm: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/><path d="M24 66H36V56H48V46H60V36H72" stroke="#2870C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 36H72V44" stroke="#2870C0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    const CONCEPT_17_CARDS = [
+      {
+        id: 1, free: false, art: 'dna',
+        name: '疾病生理、遺傳與流行病學',
+        kicker: '概念 01 / 17 ｜ 2026 核心課本第 1 章',
+        title: '糖尿病分型、自然病史與雙重 β 細胞毒性',
+        takeaway: 'T1DM 是自體免疫破壞；T2DM 是胰島素阻抗先行、代償高胰島素、再進入 β 細胞失能。',
+        body: `
+          <div class="sc-subhead">四大臨床分型核心鑑別</div>
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-label">第 1 型（T1DM）</div>
+              <div class="sc-hero-sm">抗體陽性</div>
+              <div class="sc-desc">GAD65／IA-2／ZnT8 陽性、C-peptide 極低</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 2 型（T2DM）</div>
+              <div class="sc-hero-sm">阻抗先行</div>
+              <div class="sc-desc">同卵雙胞胎共病率 <span class="sc-key">＞ 90%</span>，遺傳性強於 T1DM</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">LADA</div>
+              <div class="sc-hero-sm">成年抗體陽性</div>
+              <div class="sc-desc">初期像 T2DM，C-peptide 逐步下降</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">MODY</div>
+              <div class="sc-hero-sm">單基因顯性</div>
+              <div class="sc-desc">早年輕度高血糖、抗體陰性、跨代家族史</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">β 細胞失能雙殺手</div>
+              <div class="sc-desc"><span class="sc-key">葡萄糖毒性</span>（長期高血糖）＋ <span class="sc-key">脂毒性</span>（FFA 過高）共同加速 β 細胞凋亡。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">次發性高血糖陷阱</div>
+              <div class="sc-desc">庫欣氏症、肢端肥大症、嗜鉻細胞瘤、甲亢皆會升糖；<span class="sc-danger">甲狀腺低下最不易引發高血糖</span>。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 2, free: true, art: 'target',
+        name: '診斷標準與糖尿病前期預防',
+        kicker: '概念 02 / 17 ｜ 2026 核心課本第 1–2 章',
+        title: '糖尿病確診 4 大切點與前期 DPP 預防',
+        takeaway: '未懷孕且無貧血成人符合任一確診切點即達標；糖尿病前期首重生活型態介入並每年追蹤。',
+        body: `
+          <div class="sc-subhead">正常 vs 糖尿病前期 vs 糖尿病確診</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">正常範圍</div>
+              <div class="sc-item-title" style="margin-top:4px;">FPG ＜ 100</div>
+              <div class="sc-desc">OGTT 2h ＜ 140<br />HbA1c ＜ 5.7%</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">糖尿病前期（每年篩檢）</div>
+              <div class="sc-hero-sm">FPG 100–125</div>
+              <div class="sc-desc"><span class="sc-key">OGTT 140–199</span><br /><span class="sc-key">HbA1c 5.7–6.4%</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">糖尿病確診切點</div>
+              <div class="sc-hero-sm is-danger">FPG ≧ 126</div>
+              <div class="sc-desc"><span class="sc-danger">OGTT ≧ 200｜HbA1c ≧ 6.5%</span><br />典型症狀＋隨機 <span class="sc-danger">≧ 200</span>（單次確診）</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">DPP 預防經典數據</div>
+              <div class="sc-desc">減重 <span class="sc-key">5–7%</span> ＋ 每週 <span class="sc-key">≧ 150 分鐘</span>中等強度運動 → 降低 <span class="sc-key">58%</span> 糖尿病發病率。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">考場常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">隨機血糖 ≧ 180 不是診斷切點</span>；前 3 項單一項超標須重複檢驗確認。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3, free: false, art: 'plate',
+        name: '六大類食物代換與熱量計算',
+        kicker: '概念 03 / 17 ｜ 2026 核心課本第 3–4 章',
+        title: '醣類份量代換與熱量計算核心公式',
+        takeaway: '精準辨識 1 份含醣食物公克數，是調整餐前胰島素與控制餐後血糖的基本功。',
+        body: `
+          <div class="sc-subhead">1 份含醣食物標準公克數</div>
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-label">全穀雜糧類</div>
+              <div class="sc-hero">15g</div>
+              <div class="sc-desc">飯 1/4 碗（40g）<br />薄吐司 1 片</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">水果類</div>
+              <div class="sc-hero">15g</div>
+              <div class="sc-desc">聖女小番茄 <span class="sc-key">23 顆</span><br />（2026 修訂重點）</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">乳品類</div>
+              <div class="sc-hero">12g</div>
+              <div class="sc-desc">鮮奶／無糖優酪乳 240 mL</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">蔬菜類</div>
+              <div class="sc-hero">5g</div>
+              <div class="sc-desc">生重 100g（煮熟約半碗）</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">高頻主食速算</div>
+              <div class="sc-desc">1 碗飯 ＝ <span class="sc-key">4 份（60g 醣）</span>；減重建議每日製造 <span class="sc-key">500–750 kcal</span> 能量負平衡。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">飲食迷思警戒</div>
+              <div class="sc-desc"><span class="sc-danger">無單一最佳三大營養素比例</span>；高油高脂餐延遲胃排空，易致餐後 3–6 小時頑固高血糖。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4, free: false, art: 'leaf',
+        name: '膳食補充品與輔助替代療法',
+        kicker: '概念 04 / 17 ｜ 2026 核心課本第 5 章',
+        title: '膳食補充品實證分級與用藥安全紅線',
+        takeaway: '無缺乏證據不常規補充微量營養素；任何保健食品絕不可取代正規降血糖處方藥。',
+        body: `
+          <div class="sc-subhead">常見補充品實證判讀</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">不推薦常規控糖</div>
+              <div class="sc-hero-sm is-danger">鉻、肉桂、抗氧化劑</div>
+              <div class="sc-desc">無缺乏證據下缺乏降血糖實證</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">神經病變輔助實證</div>
+              <div class="sc-hero-sm">α-硫辛酸（ALA）</div>
+              <div class="sc-desc">改善神經微血管血流，輔助緩解周邊神經痛麻</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">檢驗缺乏才補</div>
+              <div class="sc-hero-sm">Vit D ／ Vit B12</div>
+              <div class="sc-desc">長期用 Metformin 者應定期監測 <span class="sc-key">Vit B12</span></div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">衛教溝通原則</div>
+              <div class="sc-desc">尊重並主動詢問使用情形，提醒加強自我血糖監測（SMBG）以評估交互作用。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">安全紅線</div>
+              <div class="sc-desc"><span class="sc-danger">絕不可擅自停用處方藥改吃草本／保健品</span>，防引發嚴重高血糖急症。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 5, free: false, art: 'pill',
+        name: '口服降血糖藥機轉與器官禁忌',
+        kicker: '概念 05 / 17 ｜ 2026 核心課本第 8 章',
+        title: '口服降血糖藥器官保護與禁忌總覽',
+        takeaway: '依合併症（ASCVD、心衰竭、CKD）與腎功能 eGFR 精準選藥，避開致命禁忌。',
+        body: `
+          <div class="sc-subhead">四大必考藥物重點</div>
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-label">Metformin</div>
+              <div class="sc-hero-sm">第一線首選</div>
+              <div class="sc-desc">長期留意 <span class="sc-key">Vit B12</span>；<span class="sc-danger">eGFR ＜ 30 禁用</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">SGLT2i</div>
+              <div class="sc-hero-sm">心腎雙保護</div>
+              <div class="sc-desc">降 HF 住院與 CKD 惡化；<span class="sc-danger">防 euDKA</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">TZD</div>
+              <div class="sc-hero-sm is-danger">心衰竭禁用</div>
+              <div class="sc-desc">改善胰島素阻抗，但易水腫、骨折</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">α-葡萄糖苷酶抑制劑</div>
+              <div class="sc-hero-sm">降餐後血糖</div>
+              <div class="sc-desc">低血糖時<span class="sc-danger">不可吃蔗糖</span>，須給純葡萄糖</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">Metformin 預防糖尿病適應症</div>
+              <div class="sc-desc">年齡 <span class="sc-key">＜ 60 歲</span>、BMI <span class="sc-key">≧ 35</span> 或曾有 <span class="sc-key">GDM 病史</span>之糖尿病前期族群效益最顯著。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">SGLT2i 停藥紅線</div>
+              <div class="sc-desc"><span class="sc-danger">重大手術前停藥 3–4 天、嚴禁生酮飲食</span>，生病脫水暫停以防正常血糖酮酸中毒（euDKA）。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 6, free: false, art: 'syringe',
+        name: '胰島素劑型與GLP-1注射實務',
+        kicker: '概念 06 / 17 ｜ 2026 核心課本第 8 章',
+        title: '胰島素劑量公式、注射輪替與 GLP-1 實務',
+        takeaway: '掌握 ICR 餐食計算、輪替防脂肪增生與類固醇高血糖調整，確保注射安全有效。',
+        body: `
+          <div class="sc-subhead">注射實務三大核心</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">ICR 餐前計算公式</div>
+              <div class="sc-hero-sm">總醣量(g) ÷ ICR</div>
+              <div class="sc-desc">依每餐碳水總克數精準計算速效胰島素劑量</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">GLP-1 RA 特性</div>
+              <div class="sc-hero-sm">葡萄糖依賴性</div>
+              <div class="sc-desc">促胰島素、抑升糖素、延緩胃排空與減重，單用不易低血糖</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">類固醇高血糖對策</div>
+              <div class="sc-hero-sm">隨劑量同步調整</div>
+              <div class="sc-desc">短效配早晨 NPH；<span class="sc-danger">類固醇減量須同步降胰島素</span></div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">注射部位與智慧筆</div>
+              <div class="sc-desc">同區輪替避開硬塊（脂肪增生）；智慧胰島素筆可自動計算 <span class="sc-key">IOB 活性殘留</span>防堆疊低血糖。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">注射安全禁忌</div>
+              <div class="sc-desc"><span class="sc-danger">嚴禁空腹飲酒</span>（抑制肝臟糖質新生，引發 8–12 小時遲發性低血糖）。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 7, free: false, art: 'hypo',
+        name: '低血糖15法則與升糖素急救',
+        kicker: '概念 07 / 17 ｜ 2026 核心課本第 9 章',
+        title: '低血糖 15-15 法則與升糖素急救',
+        takeaway: '血糖 ＜ 70 mg/dL 即啟動警報：清醒補 15g 速效糖，意識不清立即注射升糖素。',
+        body: `
+          <div class="sc-subhead">低血糖三級分類</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">第 1 級・警報值</div>
+              <div class="sc-hero-sm">54–69 mg/dL</div>
+              <div class="sc-desc">血糖 ＜ 70 且 ≧ 54，立即補糖</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 2 級・顯著低血糖</div>
+              <div class="sc-hero-sm is-danger">＜ 54 mg/dL</div>
+              <div class="sc-desc">具臨床顯著風險</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 3 級・嚴重事件</div>
+              <div class="sc-hero-sm is-danger">需他人協助</div>
+              <div class="sc-desc">意識／精神改變（不限數值）</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-subhead">意識清醒處置：15-15 法則</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-step-num">1</div>
+              <div class="sc-hero">15g</div>
+              <div class="sc-desc">含糖飲料 120–150 mL、果汁半杯、蜂蜜 15 mL 或 8g 糖包 2 包</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">2</div>
+              <div class="sc-hero">15 分鐘</div>
+              <div class="sc-desc">等待後複測血糖，確認回升至 <span class="sc-key">≧ 70 mg/dL</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">3</div>
+              <div class="sc-hero">15g</div>
+              <div class="sc-desc">未達標再重複一次；達標後距下餐 ＞ 1 小時補點心</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">意識不清／無法吞嚥</div>
+              <div class="sc-desc">皮下／肌肉注射升糖素：成人 <span class="sc-key">1 mg</span>｜5 歲以下 <span class="sc-key">0.5 mg</span>｜嬰兒 <span class="sc-key">0.25 mg</span>。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">考場必殺陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">併用 Acarbose 類不可吃蔗糖或一般糖果</span>，須給<span class="sc-key">純葡萄糖錠</span>或<span class="sc-key">牛奶（乳糖）</span>。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 8, free: false, art: 'alert',
+        name: 'DKA與HHS高血糖急症鑑別',
+        kicker: '概念 08 / 17 ｜ 2026 核心課本第 10 章',
+        title: 'DKA 酮酸中毒 vs HHS 高滲透壓狀態鑑別',
+        takeaway: '兩者皆屬致命高血糖急症，核心處置順序為「補液 → 補鉀 → 胰島素」，並警惕正常血糖 DKA。',
+        body: `
+          <div class="sc-subhead">核心檢驗特徵對照</div>
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-label">DKA（糖尿病酮酸中毒）</div>
+              <div class="sc-hero-sm is-danger">高酮體 ＋ 代謝性酸中毒</div>
+              <div class="sc-desc">多見於 T1DM（或 SGLT2i 誘發 <span class="sc-danger">euDKA</span>）；發病快、深快呼吸（Kussmaul）、高陰離子間隙酸中毒。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">HHS（高滲透壓高血糖狀態）</div>
+              <div class="sc-hero-sm is-danger">極高血糖 ＋ 極高滲透壓</div>
+              <div class="sc-desc">多見於高齡 T2DM；血糖常 <span class="sc-danger">＞ 600 mg/dL</span>、嚴重脫水意識障礙，但無顯著酸中毒與酮體。</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">幫浦與運動警戒線</div>
+              <div class="sc-desc">胰島素幫浦管路阻塞 <span class="sc-danger">2–4 小時即可暴發 DKA</span>；血糖 <span class="sc-danger">＞ 250 且酮體陽性嚴禁運動</span>。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">SGLT2i 特殊急症</div>
+              <div class="sc-desc">服用 SGLT2i 遇生病、手術或生酮飲食，即使血糖不高仍可能發生 <span class="sc-danger">euDKA</span>。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 9, free: false, art: 'kidney',
+        name: '腎病變白蛋白尿篩檢與低蛋白飲食',
+        kicker: '概念 09 / 17 ｜ 2026 核心課本第 12、26 章',
+        title: '糖尿病腎病變篩檢與蛋白質攝取紅線',
+        takeaway: '定期追蹤 UACR 與 eGFR；未透析 CKD 限蛋白但絕不過度限縮，透析後則須提高蛋白質。',
+        body: `
+          <div class="sc-subhead">不同腎功能階段蛋白質建議（g/kg/day）</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">腎功能正常</div>
+              <div class="sc-hero">1.0–1.2</div>
+              <div class="sc-desc">維持均衡優質蛋白攝取</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">CKD 3–5 期（未透析）</div>
+              <div class="sc-hero">0.8</div>
+              <div class="sc-desc">高生物價（HBV）須佔 <span class="sc-key">50–70%</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">洗腎透析（血透／腹透）</div>
+              <div class="sc-hero">1.2–1.4</div>
+              <div class="sc-desc">透析流失胺基酸，須提高補充</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">腎保護藥物基石</div>
+              <div class="sc-desc">ACEi / ARB 降蛋白尿 ＋ <span class="sc-key">SGLT2i</span> 延緩 CKD 惡化與腎衰竭進展。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">飲食禁忌陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">麵筋、麵腸、麵輪</span>屬低生物價蛋白易堆尿毒；<span class="sc-danger">過度限蛋白（＜ 0.8）易致肌少症</span>。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 10, free: false, art: 'eye',
+        name: '視網膜病變篩檢與眼科處置',
+        kicker: '概念 10 / 17 ｜ 2026 核心課本第 11 章',
+        title: '眼底初篩黃金時機與視網膜運動禁忌',
+        takeaway: '黃斑部水腫（DME）是中心視力受損主因；T2DM 確診當下即須散瞳檢查眼底。',
+        body: `
+          <div class="sc-subhead">眼底檢查黃金時間表</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">第 1 型糖尿病</div>
+              <div class="sc-hero">5 年內</div>
+              <div class="sc-desc">確診後 5 年內完成首次眼底檢查</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 2 型糖尿病</div>
+              <div class="sc-hero">確診立即</div>
+              <div class="sc-desc">確診時即刻散瞳檢查；無病變每年追蹤</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">懷孕前與孕期</div>
+              <div class="sc-hero-sm">孕前＋第一孕期</div>
+              <div class="sc-desc">孕期全程與產後密切追蹤視網膜變化</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">中心視力受損主因</div>
+              <div class="sc-desc"><span class="sc-key">黃斑部水腫（DME）</span>於任何病變階段皆可發生，須及早抗 VEGF 或雷射介入。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">增殖型視網膜運動禁忌</div>
+              <div class="sc-desc"><span class="sc-danger">嚴禁閉氣用力（Valsalva）、劇烈重訓、倒立或頭部震盪</span>，防眼底玻璃體大出血。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 11, free: false, art: 'foot',
+        name: '神經病變、足部尼龍線ABI與口腔',
+        kicker: '概念 11 / 17 ｜ 2026 核心課本第 13、15 章',
+        title: '周邊／自主神經病變、足部保護與神經痛用藥',
+        takeaway: '保護感覺喪失（LOPS）病足首選非負重運動；自主神經病變運動強度改用 RPE 評估。',
+        body: `
+          <div class="sc-subhead">三大神經與血管照護關鍵</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">保護感覺喪失（LOPS）</div>
+              <div class="sc-hero-sm">非負重運動</div>
+              <div class="sc-desc">首選游泳、固定腳踏車、水中有氧，避免足底潰瘍</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">自主神經病變（CAN）</div>
+              <div class="sc-hero-sm">改用 RPE 評估</div>
+              <div class="sc-desc">心率反應失準；注意散熱防中暑與姿勢性低血壓</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">周邊動脈疾病（PAD）</div>
+              <div class="sc-hero-sm">走－停－走訓練</div>
+              <div class="sc-desc">間歇步行法：痛就休息、緩解再走，刺激側枝循環</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">痛性神經病變一線用藥</div>
+              <div class="sc-desc">首選 <span class="sc-key">Duloxetine（SNRI）</span>或 <span class="sc-key">Pregabalin / Gabapentin</span>；ALA 可輔助緩解。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">用藥與足部禁忌</div>
+              <div class="sc-desc"><span class="sc-danger">NSAID 對神經痛無效且傷腎</span>；切勿赤腳行走或以熱水袋直接烘腳防燙傷。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 12, free: false, art: 'heart',
+        name: '高血壓、血脂目標與心血管保護',
+        kicker: '概念 12 / 17 ｜ 2026 核心課本第 14 章',
+        title: 'ABCDE 心血管全方位危險因子管理',
+        takeaway: '早期生活介入具長期傳承效應（Legacy Effect），搭配嚴格戒菸與心腎保護用藥可大幅降死亡率。',
+        body: `
+          <div class="sc-subhead">代謝症候群 5 取 3 指標 ＋ 篩檢年齡</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">腰圍與血壓切點</div>
+              <div class="sc-hero-sm">男≧90 / 女≧80</div>
+              <div class="sc-desc">血壓 ≧ <span class="sc-key">130 / 85 mmHg</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">血脂與空腹血糖</div>
+              <div class="sc-hero-sm">TG ≧ 150</div>
+              <div class="sc-desc">HDL 男＜40 / 女＜50；空腹血糖 ≧ 100</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">成人健檢篩檢頻率</div>
+              <div class="sc-hero-sm">40–64 歲每 3 年</div>
+              <div class="sc-desc">65 歲以上長者 <span class="sc-key">每年 1 次</span></div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">心血管保護實證</div>
+              <div class="sc-desc">大慶與芬蘭 DPS 證實早期生活介入減少心血管死亡；<span class="sc-key">SGLT2i / GLP-1 RA</span> 具明確心保護。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">絕對戒除危險因子</div>
+              <div class="sc-desc"><span class="sc-danger">吸菸活化交感神經、破壞血管內皮並加劇胰島素阻抗</span>，必須嚴格戒菸。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 13, free: false, art: 'run',
+        name: '運動處方、強度評估與禁忌症',
+        kicker: '概念 13 / 17 ｜ 2026 核心課本第 6 章',
+        title: '糖尿病運動處方黃金律與安全紅線',
+        takeaway: '結合「有氧＋阻力＋中斷久坐」，既改善胰島素敏感度又兼顧增肌與安全。',
+        body: `
+          <div class="sc-subhead">每週運動黃金處方</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-step-num">1</div>
+              <div class="sc-hero">≧ 150 分鐘</div>
+              <div class="sc-item-title">中等強度有氧</div>
+              <div class="sc-desc">連續不運動 <span class="sc-key">不超過 2 天</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">2</div>
+              <div class="sc-hero">2–3 次/週</div>
+              <div class="sc-item-title">阻力肌力訓練</div>
+              <div class="sc-desc">非連續日進行，增加肌肉量與控糖力</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">3</div>
+              <div class="sc-hero">每 30 分鐘</div>
+              <div class="sc-item-title">中斷久坐原則</div>
+              <div class="sc-desc">起身輕度活動 1–2 分鐘活化代謝</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">合併症安全調整</div>
+              <div class="sc-desc">自主神經病變改用 <span class="sc-key">RPE</span>；足部感覺喪失改用<span class="sc-key">非負重運動</span>。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">絕對運動禁忌</div>
+              <div class="sc-desc"><span class="sc-danger">血糖 ＞ 250 且酮體陽性嚴禁運動</span>；增殖型視網膜病變嚴禁閉氣重訓。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 14, free: false, art: 'gdm',
+        name: '妊娠糖尿病GDM篩檢與母胎照護',
+        kicker: '概念 14 / 17 ｜ 2026 核心課本第 23 章',
+        title: 'GDM 一步法 75g OGTT 診斷與孕期照護',
+        takeaway: '懷孕 24–28 週執行 75g OGTT，三個時間點「任一超標即確診」；孕期眼底亦須密切追蹤。',
+        body: `
+          <div class="sc-subhead">GDM 一步法 75g OGTT 診斷切點（三中一即確診）</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">空腹血糖</div>
+              <div class="sc-hero">≧ 92</div>
+              <div class="sc-desc">mg/dL</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">口服後第 1 小時</div>
+              <div class="sc-hero">≧ 180</div>
+              <div class="sc-desc">mg/dL</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">口服後第 2 小時</div>
+              <div class="sc-hero">≧ 153</div>
+              <div class="sc-desc">mg/dL</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">孕期與產後追蹤</div>
+              <div class="sc-desc">既發糖尿病者須<span class="sc-key">孕前＋第一孕期眼底檢查</span>；有 GDM 病史者產後屬 T2DM 高風險群。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">孕期控糖注意</div>
+              <div class="sc-desc">嚴格控糖防巨嬰與新生兒低血糖；<span class="sc-danger">避免劇烈血糖波動與酮體產生</span>。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 15, free: false, art: 'shield',
+        name: '兒童青少年、高齡衰弱與生病日法則',
+        kicker: '概念 15 / 17 ｜ 2026 核心課本第 24–25、28 章',
+        title: '特殊族群個別化目標與生病日防酮酸原則',
+        takeaway: '高齡衰弱以「防低血糖與肌少症」為先；生病日無論食慾好壞，絕不可擅自停用胰島素。',
+        body: `
+          <div class="sc-subhead">三大特殊情境必考重點</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">生病日飲食法則</div>
+              <div class="sc-hero-sm">45–50g 液體醣</div>
+              <div class="sc-desc">食慾差時每 <span class="sc-key">3–4 小時</span>補液體醣類與水分</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">高齡衰弱 CGM 目標</div>
+              <div class="sc-hero-sm">TIR ＞ 50%</div>
+              <div class="sc-desc">TBR（＜ 70）更嚴格控制在 <span class="sc-key">＜ 1%</span> 防跌倒</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">高齡營養防肌少</div>
+              <div class="sc-hero-sm">蛋白 ≧ 0.8 g/kg</div>
+              <div class="sc-desc">避免過度嚴格飲食限制導致肌少症</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">住院與類固醇照護</div>
+              <div class="sc-desc">類固醇減量時必須同步調降胰島素，防止嚴重低血糖。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">生病日絕對紅線</div>
+              <div class="sc-desc"><span class="sc-danger">絕不可自行停用基礎胰島素</span>，生病壓力荷爾蒙升高易引發飢餓／高血糖酮酸中毒。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 16, free: false, art: 'cgm',
+        name: '血糖監測SMBG與CGM連續測糖科技',
+        kicker: '概念 16 / 17 ｜ 2026 核心課本第 7、29 章',
+        title: 'CGM 核心指標三位一體與配對血糖應用',
+        takeaway: '一般成人 CGM 黃金目標：TIR ≧ 70%、TBR ＜ 4%、TAR ＜ 25%，變異係數 %CV ≦ 36%。',
+        body: `
+          <div class="sc-subhead">一般成年人 CGM 核心目標</div>
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-label">TIR（70–180）</div>
+              <div class="sc-hero">≧ 70%</div>
+              <div class="sc-desc">每天 ＞ 16 小時 48 分</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">TBR（＜ 70）</div>
+              <div class="sc-hero is-danger">＜ 4%</div>
+              <div class="sc-desc">＜ 54 須 <span class="sc-danger">＜ 1%</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">TAR（＞ 180）</div>
+              <div class="sc-hero-sm">＜ 25%</div>
+              <div class="sc-desc">＞ 250 須 ＜ 5%</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">血糖變異度</div>
+              <div class="sc-hero">≦ 36%</div>
+              <div class="sc-desc">%CV ＞ 36% 易暴衝低血糖</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">配對血糖（Paired SMBG）價值</div>
+              <div class="sc-desc">對照餐前與餐後 2 小時血糖，讓病人直觀看見食物份量與運動的真實升糖影響。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">高齡衰弱放寬標準</div>
+              <div class="sc-desc">高齡衰弱者 TIR 放寬至 <span class="sc-key">＞ 50%</span>，但低血糖 TBR（＜ 70）須更嚴格 <span class="sc-danger">＜ 1%</span>。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 17, free: false, art: 'ttm',
+        name: '跨理論模式TTM、賦能與衛教評價',
+        kicker: '概念 17 / 17 ｜ 2026 核心課本第 16–22 章',
+        title: 'TTM 行為改變階段、賦能模式與衛教策略',
+        takeaway: '以病人為中心的賦能（Empowerment）取代權威說教，依行為準備階段給予精準衛教介入。',
+        body: `
+          <div class="sc-subhead">跨理論模式（TTM）五階段對應策略</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">無意圖期 → 意圖期</div>
+              <div class="sc-hero-sm">提升覺察與動機</div>
+              <div class="sc-desc">同理傾聽、釐清迷思、討論改變利弊（矛盾心理）</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">準備期 → 行動期</div>
+              <div class="sc-hero-sm">設定 SMART 目標</div>
+              <div class="sc-desc">共同擬定具體可行小步驟、提供技能演練與工具</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">維持期（＞ 6 個月）</div>
+              <div class="sc-hero-sm">預防復發與強化</div>
+              <div class="sc-desc">建立社會支持、規劃高風險情境（聚餐／旅遊）對策</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">激勵式晤談（MI）核心精神</div>
+              <div class="sc-desc">善用 <span class="sc-key">OARS</span>（開放式提問、肯定、反映式傾聽、摘要），引發病人內在改變語言。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">衛教大忌</div>
+              <div class="sc-desc"><span class="sc-danger">避免責備、貼標籤或單向命令式說教</span>，應將決策主導權與問題解決能力交還病人。</div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const CONCEPT_17_BY_NAME = new Map(CONCEPT_17_CARDS.map(c => [c.name, c]));
+
+    function renderBrowserConceptBanner(conceptTag) {
+      const slot = document.getElementById('browser-concept-card-slot');
+      if (!slot) return;
+      if (!conceptTag || conceptTag === 'ALL') {
+        slot.innerHTML = '';
+        return;
+      }
+      const cleanName = cleanDisplayText(conceptTag);
+      const card = CONCEPT_17_BY_NAME.get(cleanName);
+      if (!card) {
+        slot.innerHTML = '';
+        return;
+      }
+      const badgeHtml = card.free
+        ? '<span class="loc2-badge-free">免費試看</span>'
+        : '<span class="loc2-badge-vip">VIP 專屬</span>';
+      slot.innerHTML = `
+        <div class="loc2-concept-bar">
+          <div style="font-size: 0.88rem; color: var(--slate-800); font-weight: 700;">
+            考前速記概念圖卡：${cleanName}${badgeHtml}
+          </div>
+          <button type="button" id="btn-loc2-concept-toggle" style="appearance: none; border: none; background: transparent; color: var(--key-blue); font-size: 0.86rem; font-weight: 800; cursor: pointer; padding: 4px 0;" onclick="toggleBrowserConceptBanner('${cleanName.replace(/'/g, "\'")}')">
+            檢視本概念圖卡 ▼
+          </button>
+        </div>
+        <div id="loc2-concept-panel" style="display: none; margin-top: 10px;">
+          <div class="sc-card" style="max-width: 100%;">
+            <div class="sc-head">
+              <div class="sc-head-text">
+                <div class="sc-kicker">${card.kicker}</div>
+                <div class="sc-title">${card.title}</div>
+                <div class="sc-takeaway">${card.takeaway}</div>
+              </div>
+              <div class="sc-art">${CONCEPT_17_ART[card.art] || ''}</div>
+            </div>
+            <hr class="sc-hr" />
+            ${card.body}
+            <div class="sc-footer">
+              <span>CDE 筆試模擬題庫系統・17 大高頻臨床概念</span>
+              <button type="button" style="appearance: none; border: none; background: transparent; color: var(--key-blue); font-size: 0.78rem; font-weight: 700; cursor: pointer;" onclick="toggleBrowserConceptBanner('${cleanName.replace(/'/g, "\'")}')">收合圖卡 ▲</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleBrowserConceptBanner(cleanName) {
+      const card = CONCEPT_17_BY_NAME.get(cleanName);
+      if (!card) return;
+      if (!card.free && !isUserVip()) {
+        openVipPurchaseModal('1M', `「${cleanName}」考前速記概念圖卡為 VIP 專屬！目前開放「診斷標準與糖尿病前期預防」免費試看，升級 VIP 即可解鎖全部 17 張考前黃金圖卡。`);
+        return;
+      }
+      const panel = document.getElementById('loc2-concept-panel');
+      const btn = document.getElementById('btn-loc2-concept-toggle');
+      if (!panel) return;
+      const isHidden = panel.style.display === 'none' || panel.style.display === '';
+      panel.style.display = isHidden ? 'block' : 'none';
+      if (btn) btn.innerText = isHidden ? '收合本概念圖卡 ▲' : '檢視本概念圖卡 ▼';
+    }
+
     function renderTextbookRefHtml(refStr, isClean) {
       const lines = String(refStr || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
       if (lines.length === 0) return '';
@@ -39547,6 +40363,7 @@
         return true;
       });
 
+      renderBrowserConceptBanner(concept);
       browserCurrentPage = 1;
       const hitCount = browserFilteredQuestions.length;
       const countBadge = document.getElementById('browser-result-count');
