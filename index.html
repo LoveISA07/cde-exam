@@ -532,209 +532,159 @@
       line-height: 1.55;
     }
 
-    /* Visual Concept Cards (Pure HTML+CSS+SVG) */
-    .cc-wrap {
-      margin-top: 14px;
-      white-space: normal;
-    }
-    .cc-section-label {
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 8px;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .cc-card {
+    /* Slide-Grade Minimal Concept Cards (Pure White, #2870C0 Key Blue, #DC2626 Danger Red) */
+    .sc-card {
       background: #ffffff;
-      border: 2px solid rgba(14, 165, 233, 0.45);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-      max-width: 620px;
-    }
-    .cc-header {
-      background: linear-gradient(90deg, #0284c7, #1d4ed8);
-      color: #ffffff;
-      padding: 14px 18px;
-    }
-    .cc-header-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .cc-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-    .cc-badge-glass {
-      background: rgba(255, 255, 255, 0.22);
-      padding: 2px 10px;
-      border-radius: 9999px;
-    }
-    .cc-badge-amber {
-      background: rgba(251, 191, 36, 0.95);
-      color: #0f172a;
-      padding: 2px 10px;
-      border-radius: 9999px;
-    }
-    .cc-qid {
-      font-size: 0.74rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      opacity: 0.9;
-    }
-    .cc-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.35;
-      margin: 0;
-    }
-    .cc-subtitle {
-      font-size: 0.78rem;
-      color: #e0f2fe;
-      margin-top: 4px;
-    }
-    .cc-body {
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .cc-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .cc-metric {
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--slate-900);
       border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 22px 24px 18px;
+      white-space: normal;
+      max-width: 680px;
+      color: var(--slate-900);
     }
-    .cc-metric-blue { border: 1px solid rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.05); }
-    .cc-metric-indigo { border: 1px solid rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.05); }
-    .cc-metric-teal { border: 1px solid rgba(20, 184, 166, 0.3); background: rgba(20, 184, 166, 0.05); }
-    .cc-metric-emerald { border: 2px solid rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.09); }
-    .cc-metric-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      font-size: 0.76rem;
+    .sc-kicker {
+      font-size: 0.75rem;
       font-weight: 700;
+      color: var(--slate-500);
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
     }
-    .cc-metric-val {
-      font-size: 1.45rem;
+    .sc-title {
+      font-size: 1.25rem;
       font-weight: 900;
+      color: var(--slate-900);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .sc-takeaway {
+      font-size: 0.88rem;
+      color: var(--slate-600);
+      margin-top: 6px;
+      line-height: 1.6;
+    }
+    .sc-hr {
+      border: none;
+      border-top: 1px solid var(--slate-200);
+      margin: 18px 0;
+    }
+    .sc-subhead {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--slate-500);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+    .sc-key { color: var(--key-blue); font-weight: 800; }
+    .sc-danger { color: var(--danger); font-weight: 800; }
+    .sc-hero {
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: var(--key-blue);
       letter-spacing: -0.02em;
       line-height: 1.2;
+      margin: 4px 0 4px;
     }
-    .cc-metric-unit {
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .cc-metric-note {
-      font-size: 0.75rem;
-      color: #64748b;
-      margin-top: 4px;
-      line-height: 1.4;
-    }
-    .cc-box {
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      padding: 12px;
-    }
-    .cc-box-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 8px;
-    }
-    .cc-flow {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
-    }
-    .cc-flow-step {
-      flex: 1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      text-align: center;
-      font-weight: 600;
-      line-height: 1.45;
-    }
-    .cc-flow-arrow {
-      text-align: center;
+    .sc-hero.is-danger { color: var(--danger); }
+    .sc-hero-sm {
+      font-size: 1.12rem;
       font-weight: 900;
-      font-size: 0.9rem;
+      color: var(--key-blue);
+      line-height: 1.3;
+      margin: 3px 0 4px;
     }
-    .cc-trap {
-      border-radius: 12px;
-      border: 2px solid rgba(244, 63, 94, 0.38);
-      background: rgba(244, 63, 94, 0.04);
-      padding: 12px 14px;
+    .sc-hero-sm.is-danger { color: var(--danger); }
+    .sc-cols-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
     }
-    .cc-trap-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #e11d48;
-      margin-bottom: 8px;
-    }
-    .cc-trap-bad {
-      border-radius: 8px;
-      background: rgba(244, 63, 94, 0.09);
-      border: 1px solid rgba(244, 63, 94, 0.28);
-      padding: 10px;
-      font-size: 0.77rem;
-      line-height: 1.5;
-      color: #0f172a;
-    }
-    .cc-trap-good {
-      border-radius: 8px;
-      background: rgba(16, 185, 129, 0.09);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 10px;
-      font-size: 0.77rem;
-      line-height: 1.5;
-      color: #0f172a;
-    }
-    .cc-grid-3 {
+    .sc-cols-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      text-align: center;
-      font-size: 0.75rem;
-      line-height: 1.45;
+      gap: 0;
     }
-    .cc-tl-green { border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 6px; }
-    .cc-tl-amber { border-radius: 8px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); padding: 8px 6px; }
-    .cc-tl-red { border-radius: 8px; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); padding: 8px 6px; }
-    .cc-footer {
-      padding: 10px 16px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+    .sc-cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+    }
+    .sc-col {
+      padding: 2px 16px;
+      border-right: 1px solid var(--slate-200);
+    }
+    .sc-col:first-child { padding-left: 0; }
+    .sc-col:last-child { border-right: none; padding-right: 0; }
+    .sc-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 24px;
+    }
+    .sc-cell {
+      padding-top: 2px;
+      border-top: 1px solid var(--slate-100);
+    }
+    .sc-grid-2x2 .sc-cell:nth-child(1),
+    .sc-grid-2x2 .sc-cell:nth-child(2) {
+      border-top: none;
+      padding-top: 0;
+    }
+    .sc-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--key-blue);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--key-blue);
+      margin-bottom: 4px;
+    }
+    .sc-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+    .sc-item-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 3px;
+      line-height: 1.4;
+    }
+    .sc-desc {
+      font-size: 0.82rem;
+      color: var(--slate-600);
+      line-height: 1.6;
+    }
+    .sc-footer {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--slate-200);
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
       gap: 6px;
       font-size: 0.74rem;
-      color: #64748b;
+      color: var(--slate-500);
     }
-    @media (max-width: 600px) {
-      .cc-grid-2 { grid-template-columns: 1fr; }
-      .cc-flow { flex-direction: column; align-items: stretch; }
+    @media (max-width: 640px) {
+      .sc-card { padding: 18px 16px 14px; }
+      .sc-cols-2, .sc-cols-3, .sc-cols-4, .sc-grid-2x2 {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .sc-col {
+        border-right: none;
+        border-bottom: 1px solid var(--slate-200);
+        padding: 0 0 12px 0;
+      }
+      .sc-col:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
     }
 
     /* Explanations & Memory Box */
@@ -2285,7 +2235,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.2</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.3</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -38366,13 +38316,415 @@
 
     const CONCEPT_CARDS = {
       'CDE-EXAM-0001': `
-        <div class="cc-wrap" style="margin-top: 6px; white-space: normal;">
-          <div style="display: inline-block; max-width: 520px; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid rgba(14, 165, 233, 0.35); box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.1); background: #ffffff;">
-            <img src="assets/cards/cde-exam-0001.webp" alt="CDE-EXAM-0001 糖尿病 4 大正式臨床診斷標準視覺概念圖卡" loading="lazy" style="display: block; width: 100%; height: auto;" />
-            <div style="padding: 8px 12px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.76rem; color: #64748b;">
-              <span>📌 2026 核心課本第 1 章・長按圖片可儲存至手機</span>
-              <span style="font-family: monospace; font-weight: 700; color: #0284c7;">CDE-EXAM-0001</span>
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・診斷標準 ｜ CDE-EXAM-0001</div>
+          <div class="sc-title">糖尿病 4 大正式臨床診斷標準</div>
+          <div class="sc-takeaway">適用對象：未懷孕且無貧血之成人，符合任一項切點即達標。</div>
+          <hr class="sc-hr" />
+          <div class="sc-grid-2x2">
+            <div class="sc-cell">
+              <div class="sc-label">① 糖化血色素（HbA1c）</div>
+              <div class="sc-hero">≧ 6.5%</div>
+              <div class="sc-desc">須經 NGSP 認證標準化方法檢測</div>
             </div>
+            <div class="sc-cell">
+              <div class="sc-label">② 空腹血漿葡萄糖（FPG）</div>
+              <div class="sc-hero">≧ 126 mg/dL</div>
+              <div class="sc-desc">禁食無熱量攝取至少 8 小時</div>
+            </div>
+            <div class="sc-cell">
+              <div class="sc-label">③ 75g OGTT 第 2 小時</div>
+              <div class="sc-hero">≧ 200 mg/dL</div>
+              <div class="sc-desc">口服 75g 無水葡萄糖後 2 小時血漿值</div>
+            </div>
+            <div class="sc-cell">
+              <div class="sc-label">④ 典型症狀 ＋ 隨機血糖</div>
+              <div class="sc-hero">≧ 200 mg/dL</div>
+              <div class="sc-desc">伴隨三多一少，<span class="sc-key">單次直接確診</span></div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">臨床確認規則</div>
+              <div class="sc-desc">前 3 項若僅單一項達標，須<span class="sc-key">重複檢驗確認</span>（或同日兩項皆達標）；第 4 項符合一次即確診。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">隨機血糖 ≧ 180 mg/dL 不是診斷切點</span>；須達 <span class="sc-key">≧ 200 mg/dL</span> 合併典型症狀。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0002': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・表 1-3 ｜ CDE-EXAM-0002</div>
+          <div class="sc-title">糖尿病前期（Prediabetes）切點與追蹤</div>
+          <div class="sc-takeaway">FPG 112 mg/dL、HbA1c 6.0% 雙雙落於糖尿病前期，心血管與糖尿病風險顯著升高。</div>
+          <hr class="sc-hr" />
+          <div class="sc-subhead">血糖三階段對照</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">正常範圍</div>
+              <div class="sc-item-title" style="margin-top:4px;">FPG ＜ 100</div>
+              <div class="sc-desc">OGTT 2h ＜ 140<br />HbA1c ＜ 5.7%</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">糖尿病前期（本題重點）</div>
+              <div class="sc-hero-sm">FPG 100–125</div>
+              <div class="sc-desc"><span class="sc-key">OGTT 140–199</span><br /><span class="sc-key">HbA1c 5.7–6.4%</span></div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">糖尿病確診</div>
+              <div class="sc-hero-sm is-danger">FPG ≧ 126</div>
+              <div class="sc-desc"><span class="sc-danger">OGTT ≧ 200</span><br /><span class="sc-danger">HbA1c ≧ 6.5%</span></div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">標準處置與追蹤</div>
+              <div class="sc-desc">首重<span class="sc-key">積極生活型態介入</span>，依表 1-4 建議<span class="sc-key">每年篩檢 1 次</span>。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">不可每 5 年才追蹤</span>；6.0% 尚未達確診切點，不須立即開立二線藥或胰島素。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0003': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・致病機轉 ｜ CDE-EXAM-0003</div>
+          <div class="sc-title">第 1 型（T1DM）vs 第 2 型（T2DM）核心鑑別</div>
+          <div class="sc-takeaway">第 1 型以自體免疫破壞 β 細胞為主；第 2 型以胰島素阻抗先行，且遺傳傾向更強。</div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-label">第 1 型糖尿病（T1DM）</div>
+              <div class="sc-hero-sm">自體免疫抗體陽性</div>
+              <div class="sc-desc">常見 <span class="sc-key">GAD65、IA-2、ZnT8、IAA</span> 陽性；β 細胞遭破壞導致絕對胰島素缺乏、C-peptide 極低。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 2 型糖尿病（T2DM）</div>
+              <div class="sc-hero-sm">胰島素阻抗先行</div>
+              <div class="sc-desc">抗體陰性；初期內源性胰島素可正常或代償上升。同卵雙胞胎共病率 <span class="sc-key">＞ 90%</span>。</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">基因與觸發因子</div>
+              <div class="sc-desc">T1DM 具 <span class="sc-key">HLA class II（DR、DQ）</span>體質，經病毒等環境因子觸發啟動。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">別誤以為 T2DM 遺傳性較弱</span>——T2DM 遺傳傾向與家族史關聯性實際高於 T1DM。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0005': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1–2 章・生活型態策略 ｜ CDE-EXAM-0005</div>
+          <div class="sc-title">T2DM 初期胰島素阻抗：首選非藥物基石</div>
+          <div class="sc-takeaway">個別化醫療營養治療（MNT）搭配規律中等強度運動，是逆轉初期胰島素阻抗的第一線基石。</div>
+          <hr class="sc-hr" />
+          <div class="sc-subhead">三大實證核心目標</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-step-num">1</div>
+              <div class="sc-hero">5–7%</div>
+              <div class="sc-item-title">減輕原始體重</div>
+              <div class="sc-desc">有效減少腹部脂肪並改善胰島素敏感度</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">2</div>
+              <div class="sc-hero">≧ 150 分鐘</div>
+              <div class="sc-item-title">每週中等強度運動</div>
+              <div class="sc-desc">規律身體活動直接提升周邊葡萄糖攝取</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">3</div>
+              <div class="sc-hero">500–750</div>
+              <div class="sc-item-title">每日熱量負平衡（kcal）</div>
+              <div class="sc-desc">地中海、DASH、減醣等個別化飲食皆適用</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">手術與靜脈胰島素適應症</div>
+              <div class="sc-desc">代謝手術考量於亞裔 BMI ≧ 27.5 且經評估者；靜脈胰島素僅用於 DKA/HHS 等急重症。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">不建議完全禁絕所有天然碳水化合物</span>，極低熱量飲食具電解質異常與心律不整風險。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–38</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0008': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・自然史與生理 ｜ CDE-EXAM-0008</div>
+          <div class="sc-title">β 細胞失能雙重殺手：葡萄糖毒性 vs 脂毒性</div>
+          <div class="sc-takeaway">長期高血糖與游離脂肪酸（FFA）過高，共同加速胰島 β 細胞對葡萄糖反應衰退與凋亡。</div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-label">長期高血糖損害 β 細胞</div>
+              <div class="sc-hero-sm">葡萄糖毒性（Glucotoxicity）</div>
+              <div class="sc-desc">β 細胞長期暴露於高血糖環境，導致胰島素分泌能力下降與功能失調。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">游離脂肪酸過高損害 β 細胞</div>
+              <div class="sc-hero-sm">脂毒性（Lipotoxicity）</div>
+              <div class="sc-desc">血中游離脂肪酸（FFA）持續升高，進一步抑制胰島素合成並加速 β 細胞失能。</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">T2DM 致病機轉演進</div>
+              <div class="sc-desc">由 1988 年<span class="sc-key">三大機轉</span> → 2009 年<span class="sc-key">八大機轉</span> → 2016 年<span class="sc-key">11 大機轉</span>。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">易混淆名詞區分</div>
+              <div class="sc-desc"><span class="sc-danger">AGEs／多元醇途徑</span>屬微血管併發症機轉；<span class="sc-danger">黎明現象</span>為清晨荷爾蒙升糖，皆非本題所指。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0012': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・表 1-5 其他型糖尿病 ｜ CDE-EXAM-0012</div>
+          <div class="sc-title">內分泌疾病所致「次發性高血糖」4 大元兇</div>
+          <div class="sc-takeaway">凡「升糖拮抗荷爾蒙過量」皆會誘發次發性高血糖；甲狀腺功能低下則最不易引起。</div>
+          <hr class="sc-hr" />
+          <div class="sc-subhead">表 1-5 明列 4 大會引發高血糖之內分泌疾病</div>
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-item-title"><span class="sc-danger">庫欣氏症</span></div>
+              <div class="sc-desc">皮質醇過量<br />糖質新生↑</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-item-title"><span class="sc-danger">肢端肥大症</span></div>
+              <div class="sc-desc">生長激素過量<br />胰島素阻抗↑</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-item-title"><span class="sc-danger">嗜鉻細胞瘤</span></div>
+              <div class="sc-desc">兒茶酚胺過量<br />抑制胰島素</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-item-title"><span class="sc-danger">甲狀腺亢進</span></div>
+              <div class="sc-desc">甲狀腺素過量<br />代謝加速升糖</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">本題正解判讀</div>
+              <div class="sc-desc"><span class="sc-key">原發性甲狀腺功能低下症</span>為甲狀腺素不足、整體代謝減緩，最不易直接引發次發性高血糖。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">其他常見次發性病因</div>
+              <div class="sc-desc">胰臟外分泌疾病（胰臟炎／切除）、藥物誘發（如類固醇）、特定感染與遺傳症候群。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0013': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・正常的燃料代謝 ｜ CDE-EXAM-0013</div>
+          <div class="sc-title">Chipkin 燃料恆定：禁食 12–16 小時供糖機轉</div>
+          <div class="sc-takeaway">腦部無法直接利用脂肪酸，禁食 12–16 小時須仰賴肝臟「肝醣分解＋糖質新生」接棒供糖。</div>
+          <hr class="sc-hr" />
+          <div class="sc-subhead">禁食時間軸與主要燃料來源</div>
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">第 2 階段（4–15.9 小時）</div>
+              <div class="sc-hero-sm">肝醣分解＋糖質新生</div>
+              <div class="sc-desc">胰島素↓、升糖素↑；糖質新生佔 35–60%</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 3 階段（16–47.9 小時）</div>
+              <div class="sc-hero-sm">糖質新生為主力</div>
+              <div class="sc-desc">肝醣耗盡，由乳酸、甘油、胺基酸接棒供糖</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">第 4 階段（＞ 48 小時）</div>
+              <div class="sc-item-title" style="margin-top:4px;">腦部轉用酮體</div>
+              <div class="sc-desc">長期禁食後酮體才成為腦部主要替代燃料</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">正確生化路徑</div>
+              <div class="sc-desc">三酸甘油酯分解之<span class="sc-key">甘油</span>可作糖質新生受質；腎臟糖質新生在長期禁食才顯著參與。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">脂肪酸無法直接逆向轉化為葡萄糖</span>；尿素亦非人體糖質新生受質。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0014': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・糖尿病分類 ｜ CDE-EXAM-0014</div>
+          <div class="sc-title">LADA 成年人遲發型自體免疫糖尿病確診關鍵</div>
+          <div class="sc-takeaway">成年起病、初期常被誤診為 T2DM，最核心的血清學鑑別依據為「胰島自體抗體陽性」。</div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-3">
+            <div class="sc-col">
+              <div class="sc-label">血清學首選標記</div>
+              <div class="sc-hero-sm">anti-GAD65 陽性</div>
+              <div class="sc-desc">至少具 1 種 T1DM 相關抗體（GADA／IA-2A／IAA）</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">β 細胞病程變化</div>
+              <div class="sc-item-title" style="margin-top:4px;">C-peptide 逐步下降</div>
+              <div class="sc-desc">緩慢進展之自體免疫破壞，最終需胰島素治療</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">現行分類定位</div>
+              <div class="sc-item-title" style="margin-top:4px;">歸類為第 1 型</div>
+              <div class="sc-desc">ADA 2024 歸為第 1 型；WHO 2019 置於混合型</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">為何容易誤診</div>
+              <div class="sc-desc">因成年起病且初期尚存部分胰島素分泌，常先被當作 T2DM 治療，直到控糖迅速惡化才確診。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">無法單憑 BMI ＞ 35 或血糖 ＞ 400 鑑別</span>；C-peptide 是下降而非高於正常值 3 倍。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0015': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・單基因糖尿病 ｜ CDE-EXAM-0015</div>
+          <div class="sc-title">MODY 年輕人成年型糖尿病四大特徵</div>
+          <div class="sc-takeaway">單基因突變導致 β 細胞分泌障礙，典型表現為「顯性遺傳、早年發病、輕度高血糖、抗體陰性」。</div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-label">遺傳基礎</div>
+              <div class="sc-hero-sm">單基因缺陷</div>
+              <div class="sc-desc">特定單一基因突變</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">遺傳模式</div>
+              <div class="sc-hero-sm">體染色體顯性</div>
+              <div class="sc-desc">明顯跨代家族史</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">發病年齡</div>
+              <div class="sc-hero-sm">早年發生</div>
+              <div class="sc-desc">常 ＜ 25–35 歲</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-label">血糖特徵</div>
+              <div class="sc-hero-sm">輕度高血糖</div>
+              <div class="sc-desc">非酮症性高血糖</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">與 T1DM 鑑別關鍵</div>
+              <div class="sc-desc">MODY 血清中 <span class="sc-key">GAD、IA-2、ZnT8 抗體呈陰性</span>，並非自體免疫破壞 β 細胞。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc"><span class="sc-danger">非顯著肥胖與重度胰島素阻抗</span>（那是典型 T2DM 表徵，不可混淆）。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
+          </div>
+        </div>
+      `,
+      'CDE-EXAM-0016': `
+        <div class="sc-card">
+          <div class="sc-kicker">2026 核心課本第 1 章・T2DM 自然病史 ｜ CDE-EXAM-0016</div>
+          <div class="sc-title">第 2 型糖尿病自然病史 4 階段演進</div>
+          <div class="sc-takeaway">在血糖真正出現臨床異常之前數年，「周邊組織胰島素阻抗＋代償性高胰島素」即已率先發生。</div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-4">
+            <div class="sc-col">
+              <div class="sc-step-num">1</div>
+              <div class="sc-hero-sm">胰島素阻抗先行</div>
+              <div class="sc-desc">血糖正常前數年即已出現</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">2</div>
+              <div class="sc-hero-sm">代償性高胰島素</div>
+              <div class="sc-desc">β 細胞加倍分泌試圖穩糖</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">3</div>
+              <div class="sc-item-title" style="margin-top:4px;">β 細胞疲乏失能</div>
+              <div class="sc-desc">分泌量開始不足以代償</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-step-num">4</div>
+              <div class="sc-hero-sm is-danger">顯性高血糖</div>
+              <div class="sc-desc">空腹與餐後血糖正式超標</div>
+            </div>
+          </div>
+          <hr class="sc-hr" />
+          <div class="sc-cols-2">
+            <div class="sc-col">
+              <div class="sc-subhead">兩大器官阻抗表現</div>
+              <div class="sc-desc"><span class="sc-key">肝臟</span>持續糖質新生（空腹高）；<span class="sc-key">骨骼肌</span>葡萄糖攝取減少 ＞ 50%（餐後高）。</div>
+            </div>
+            <div class="sc-col">
+              <div class="sc-subhead">本題常見陷阱</div>
+              <div class="sc-desc">腎臟 SGLT2 再吸收是<span class="sc-danger">增加而非歸零</span>；發病前 C-peptide 並不會一開始即測不到。</div>
+            </div>
+          </div>
+          <div class="sc-footer">
+            <span>CDE 筆試模擬題庫系統</span>
+            <span>2026 核心課本 p.1–18</span>
           </div>
         </div>
       `
@@ -39176,6 +39528,11 @@
             ${hasConceptCard(q.id) ? `
               <div id="b-cc-${q.id}" style="display: none; margin-top: 12px;">
                 ${CONCEPT_CARDS[q.id]}
+                <div style="margin-top: 8px; text-align: right; max-width: 680px;">
+                  <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 5px 12px; border-radius: var(--radius-sm); border-color: var(--key-blue); color: var(--key-blue);" onclick="toggleBrowserConceptCard('${q.id}')">
+                    🖼️ 收合視覺概念圖卡 ▲
+                  </button>
+                </div>
               </div>
             ` : ''}
             <div id="b-exp-${q.id}" style="display: ${showAnsDirectly ? 'block' : 'none'};">
