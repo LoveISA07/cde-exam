@@ -36,6 +36,7 @@
   <style>
     :root {
       --primary: #2563eb;
+      --key-blue: #2870c0;
       --primary-dark: #1d4ed8;
       --primary-light: #eff6ff;
       --success: #16a34a;
@@ -382,6 +383,153 @@
     .exp-tag-info {
       background: #e0f2fe;
       color: #0369a1;
+    }
+
+    /* Slide-Grade Clean Explanation System (Low Noise, #2870C0 Key Blue, #DC2626 Danger Red) */
+    .exp-clean {
+      margin-top: 18px !important;
+      padding: 20px 0 4px 0 !important;
+      background: transparent !important;
+      border: none !important;
+      border-top: 1px solid var(--slate-200) !important;
+      border-radius: 0 !important;
+      font-size: 0.94rem;
+      color: var(--slate-800);
+      white-space: normal !important;
+    }
+    .exp-clean-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+    .exp-clean-header strong {
+      font-size: 1.15rem;
+      color: var(--key-blue);
+      font-weight: 900;
+    }
+    .exp-clean div[style*="background: #f8fafc"] {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin-top: 8px !important;
+      line-height: 1.8 !important;
+      color: var(--slate-700) !important;
+    }
+    .exp-clean div[style*="margin-top: 14px"] {
+      margin-top: 24px !important;
+      font-size: 0.86rem !important;
+      letter-spacing: 0.02em;
+      color: var(--slate-900) !important;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .exp-clean .exp-option-analysis {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      margin: 18px 0 4px;
+    }
+    .exp-clean .exp-option-analysis > div:first-child {
+      font-size: 0.86rem !important;
+      color: var(--slate-900) !important;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--slate-200);
+      margin-bottom: 12px !important;
+    }
+    .exp-clean .exp-option-item {
+      margin-bottom: 12px;
+      padding: 4px 0 4px 12px;
+      border-bottom: none;
+      border-left: 2px solid transparent;
+      line-height: 1.75;
+      font-size: 0.91rem;
+      color: var(--slate-700);
+    }
+    .exp-clean .exp-option-item.exp-option-is-answer {
+      border-left: 3px solid var(--key-blue);
+      color: var(--slate-900);
+    }
+    .exp-clean .exp-tag {
+      display: inline;
+      padding: 0;
+      margin-right: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: transparent;
+      border-radius: 0;
+    }
+    .exp-clean .exp-tag-correct {
+      color: var(--slate-500);
+    }
+    .exp-clean .exp-option-is-answer .exp-tag-correct {
+      color: var(--key-blue);
+    }
+    .exp-clean .exp-tag-wrong {
+      color: var(--danger);
+    }
+    .exp-clean .exp-table-wrapper {
+      overflow-x: auto;
+      margin: 12px 0 4px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .exp-clean .exp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .exp-clean .exp-table th {
+      background: transparent;
+      color: var(--slate-900);
+      font-weight: 800;
+      padding: 10px 14px 10px 0;
+      border-top: 2px solid var(--slate-900);
+      border-bottom: 1px solid var(--slate-300);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .exp-clean .exp-table td {
+      background: transparent !important;
+      padding: 11px 14px 11px 0;
+      border-bottom: 1px solid var(--slate-200);
+      color: var(--slate-700);
+      vertical-align: top;
+    }
+    .exp-clean .exp-table tr:last-child td {
+      border-bottom: 1.5px solid var(--slate-900);
+    }
+    .memory-box-clean {
+      margin-top: 20px !important;
+      padding: 6px 0 6px 14px !important;
+      background: transparent !important;
+      border: none !important;
+      border-left: 3px solid var(--key-blue) !important;
+      border-radius: 0 !important;
+      color: var(--slate-900) !important;
+      font-size: 0.92rem !important;
+      font-weight: 500 !important;
+      line-height: 1.7 !important;
+    }
+    .memory-box-clean strong {
+      color: var(--key-blue);
+    }
+    .ref-clean {
+      margin-top: 14px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      font-size: 0.8rem;
+      color: var(--slate-500);
+      line-height: 1.55;
     }
 
     /* Visual Concept Cards (Pure HTML+CSS+SVG) */
@@ -2137,7 +2285,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.19.3</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.1</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -36149,7 +36297,21 @@
             </div>
           `;
         } else {
-          expHtml = `
+          expHtml = isCleanExpTarget(q.id) ? `
+            <div class="exp-box exp-clean">
+              <div class="exp-clean-header">
+                <span>臨床題解</span>
+                <span>正確答案：<strong>${q.answer}</strong></span>
+              </div>
+              <div style="color: var(--slate-800); line-height: 1.7;">${formatExplanationHtml(q)}</div>
+              ${renderTextbookRefHtml(q.textbook_ref, true)}
+              ${renderConceptCardHtml(q.id)}
+            </div>
+            <div class="memory-box memory-box-clean">
+              <strong>核心必背考點：</strong> ${q.memory_core}
+            </div>
+            ${renderQuestionInteractiveFooter(q.id)}
+          ` : `
             <div class="exp-box">
               <div style="font-weight: 700; color: var(--primary); margin-bottom: 4px;">
                 【臨床題解】（正確答案：<strong style="font-size: 1.1rem;">${q.answer}</strong>）
@@ -37321,21 +37483,40 @@
             <div id="drill-feedback-banner" style="padding: 14px 18px; border-radius: var(--radius-md); font-weight: 800; font-size: 1.05rem; margin-bottom: 16px;"></div>
 
             <!-- Gold Standard Deep Explanation -->
-            <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 18px; margin-top: 14px; font-size: 0.95rem; line-height: 1.7; color: var(--slate-800);">
-              <div style="font-weight: 800; color: var(--primary); margin-bottom: 8px; font-size: 1rem;">
-                臨床深度題解與指引依據：
-              </div>
-              <div style="margin-bottom: 14px; white-space: pre-line;">
-                ${q.explanation}
-              </div>
-              ${q.memory_core ? `
-                <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.9rem; color: #92400e; font-weight: 700;">
-                  【核心速記考點】：${q.memory_core}
+            ${isCleanExpTarget(q.id) ? `
+              <div class="exp-box exp-clean">
+                <div class="exp-clean-header">
+                  <span>臨床深度題解與指引依據</span>
+                  <span>正確答案：<strong>${q.answer}</strong></span>
                 </div>
-              ` : ''}
-              ${renderTextbookRefHtml(q.textbook_ref)}
-              ${renderConceptCardHtml(q.id)}
-            </div>
+                <div style="margin-bottom: 14px; line-height: 1.7;">
+                  ${formatExplanationHtml(q)}
+                </div>
+                ${q.memory_core ? `
+                  <div class="memory-box-clean">
+                    <strong>核心必背考點：</strong>${q.memory_core}
+                  </div>
+                ` : ''}
+                ${renderTextbookRefHtml(q.textbook_ref, true)}
+                ${renderConceptCardHtml(q.id)}
+              </div>
+            ` : `
+              <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 18px; margin-top: 14px; font-size: 0.95rem; line-height: 1.7; color: var(--slate-800);">
+                <div style="font-weight: 800; color: var(--primary); margin-bottom: 8px; font-size: 1rem;">
+                  臨床深度題解與指引依據：
+                </div>
+                <div style="margin-bottom: 14px; white-space: pre-line;">
+                  ${q.explanation}
+                </div>
+                ${q.memory_core ? `
+                  <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.9rem; color: #92400e; font-weight: 700;">
+                    【核心速記考點】：${q.memory_core}
+                  </div>
+                ` : ''}
+                ${renderTextbookRefHtml(q.textbook_ref)}
+                ${renderConceptCardHtml(q.id)}
+              </div>
+            `}
 
             <!-- Interactive Footer: Similar Questions + Shared Notes + Discussion Threads + Issue Report -->
             ${renderQuestionInteractiveFooter(q.id)}
@@ -38248,9 +38429,35 @@
       }
     }
 
-    function renderTextbookRefHtml(refStr) {
+    function isCleanExpTarget(qid) {
+      return typeof FREE_TRIAL_10_SET !== 'undefined' && FREE_TRIAL_10_SET.has(qid);
+    }
+
+    function formatExplanationHtml(q) {
+      let html = String(q && q.explanation || '');
+      if (!isCleanExpTarget(q && q.id)) return html;
+      // 1. 移除標題前多餘彩色 Emoji 減少視覺雜訊
+      html = html.replace(/[🔍📚📊]\s*/g, '');
+      // 2. 精準標記「本題正解」所屬選項（同時相容正向題與負向題）
+      html = html.replace(/<div class="exp-option-item">([\s\S]*?)<\/div>/g, (match, inner) => {
+        if (inner.includes('本題正解')) {
+          return `<div class="exp-option-item exp-option-is-answer">${inner}</div>`;
+        }
+        return match;
+      });
+      return html;
+    }
+
+    function renderTextbookRefHtml(refStr, isClean) {
       const lines = String(refStr || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
       if (lines.length === 0) return '';
+      if (isClean) {
+        if (lines.length === 1) {
+          return `<div class="ref-clean">課本出處：${escapeHtml(lines[0])}</div>`;
+        }
+        const itemsHtml = lines.map(l => `<div style="padding-left: 4px;">・${escapeHtml(l)}</div>`).join('');
+        return `<div class="ref-clean"><div>課本出處（共 ${lines.length} 處）：</div>${itemsHtml}</div>`;
+      }
       if (lines.length === 1) {
         return `<div style="margin-top: 8px; padding: 8px 12px; background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 6px; font-size: 0.84rem; color: var(--slate-700); line-height: 1.55;"><strong>課本出處：</strong>${escapeHtml(lines[0])}</div>`;
       }
@@ -38966,16 +39173,30 @@
               </div>
             ` : ''}
             <div id="b-exp-${q.id}" style="display: ${showAnsDirectly ? 'block' : 'none'};">
-              <div class="exp-box">
-                <div style="font-weight: 700; color: var(--primary); margin-bottom: 4px;">
-                  【臨床題解】（正確答案：<strong style="font-size: 1.1rem;">${q.answer}</strong>）
+              ${isCleanExpTarget(q.id) ? `
+                <div class="exp-box exp-clean">
+                  <div class="exp-clean-header">
+                    <span>臨床題解</span>
+                    <span>正確答案：<strong>${q.answer}</strong></span>
+                  </div>
+                  <div style="color: var(--slate-800); line-height: 1.7;">${formatExplanationHtml(q)}</div>
+                  ${renderTextbookRefHtml(q.textbook_ref, true)}
                 </div>
-                <div style="color: var(--slate-800); line-height: 1.6; white-space: pre-line;">${q.explanation}</div>
-                ${renderTextbookRefHtml(q.textbook_ref)}
-              </div>
-              <div class="memory-box">
-                <strong>核心必背考點：</strong> ${q.memory_core}
-              </div>
+                <div class="memory-box memory-box-clean">
+                  <strong>核心必背考點：</strong> ${q.memory_core}
+                </div>
+              ` : `
+                <div class="exp-box">
+                  <div style="font-weight: 700; color: var(--primary); margin-bottom: 4px;">
+                    【臨床題解】（正確答案：<strong style="font-size: 1.1rem;">${q.answer}</strong>）
+                  </div>
+                  <div style="color: var(--slate-800); line-height: 1.6; white-space: pre-line;">${q.explanation}</div>
+                  ${renderTextbookRefHtml(q.textbook_ref)}
+                </div>
+                <div class="memory-box">
+                  <strong>核心必背考點：</strong> ${q.memory_core}
+                </div>
+              `}
               <div style="margin-top: 10px; text-align: right;">
                 <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 6px 14px; border-radius: var(--radius-sm); color: var(--primary); border-color: var(--primary);" onclick="toggleBrowserExp('${q.id}')">
                   收合答案與黃金詳解 ▲
