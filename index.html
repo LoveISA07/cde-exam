@@ -746,18 +746,19 @@
       appearance: none;
       border: none;
       background: transparent;
-      color: var(--slate-600);
+      color: var(--key-blue);
       font-size: 0.88rem;
       font-weight: 700;
       padding: 10px 14px;
+      border-radius: 6px 6px 0 0;
       cursor: pointer;
-      transition: color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .study-tab:hover { color: var(--slate-900); }
-    .study-tab.active { color: var(--key-blue); }
+    .study-tab:hover { background: #eff6ff; color: var(--key-blue); }
+    .study-tab.active { color: var(--key-blue); font-weight: 800; }
     .study-tab.active::after {
       content: "";
       position: absolute;
@@ -2401,7 +2402,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.2</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.3</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
