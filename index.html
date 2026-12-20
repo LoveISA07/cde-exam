@@ -670,6 +670,114 @@
       font-size: 0.74rem;
       color: var(--slate-500);
     }
+
+    /* Clean Tab Bar for Explanation / Concept Card (Single-panel switch) */
+    .study-tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--slate-200);
+      margin-top: 12px;
+    }
+    .study-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .study-tab {
+      position: relative;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .study-tab:hover { color: var(--slate-900); }
+    .study-tab.active { color: var(--key-blue); }
+    .study-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
+      background: var(--key-blue);
+      border-radius: 2px 2px 0 0;
+    }
+    .study-tab-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: none;
+      white-space: nowrap;
+    }
+    .study-tab-close:hover {
+      color: var(--slate-900);
+      background: var(--slate-100);
+    }
+    .study-tab-close.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .study-panel {
+      display: none;
+      padding-top: 16px;
+    }
+    .study-panel.active {
+      display: block;
+    }
+    .panel-bottom-bar {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-link-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--key-blue);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .panel-link-btn:hover { text-decoration: underline; }
+    .panel-collapse-btn {
+      appearance: none;
+      border: 1px solid var(--slate-200);
+      background: #ffffff;
+      color: var(--slate-600);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .panel-collapse-btn:hover {
+      border-color: var(--slate-300);
+      color: var(--slate-900);
+    }
     @media (max-width: 640px) {
       .sc-card { padding: 18px 16px 14px; }
       .sc-cols-2, .sc-cols-3, .sc-cols-4, .sc-grid-2x2 {
@@ -2235,7 +2343,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.3</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.20.4</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -37434,21 +37542,50 @@
 
             <!-- Gold Standard Deep Explanation -->
             ${isCleanExpTarget(q.id) ? `
-              <div class="exp-box exp-clean">
-                <div class="exp-clean-header">
-                  <span>臨床深度題解與指引依據</span>
-                  <span>正確答案：<strong>${q.answer}</strong></span>
+              <div data-study-scope="d-${q.id}">
+                <div class="study-tab-bar">
+                  <div class="study-tabs">
+                    <button type="button" class="study-tab active" data-tab="exp" onclick="switchStudyTab('d-${q.id}', 'exp')">
+                      黃金詳解
+                    </button>
+                    ${hasConceptCard(q.id) ? `
+                      <button type="button" class="study-tab" data-tab="card" onclick="switchStudyTab('d-${q.id}', 'card')">
+                        視覺概念圖卡
+                      </button>
+                    ` : ''}
+                  </div>
+                  <button type="button" class="study-tab-close visible" onclick="closeStudyTabs('d-${q.id}')">收合 ▲</button>
                 </div>
-                <div style="margin-bottom: 14px; line-height: 1.7;">
-                  ${formatExplanationHtml(q)}
+                <div class="study-panel active" data-panel="exp">
+                  <div class="exp-box exp-clean" style="margin-top: 0 !important; padding-top: 0 !important; border-top: none !important;">
+                    <div class="exp-clean-header">
+                      <span>臨床深度題解與指引依據</span>
+                      <span>正確答案：<strong>${q.answer}</strong></span>
+                    </div>
+                    <div style="margin-bottom: 14px; line-height: 1.7;">
+                      ${formatExplanationHtml(q)}
+                    </div>
+                    ${q.memory_core ? `
+                      <div class="memory-box-clean">
+                        <strong>核心必背考點：</strong>${q.memory_core}
+                      </div>
+                    ` : ''}
+                    ${renderTextbookRefHtml(q.textbook_ref, true)}
+                  </div>
+                  <div class="panel-bottom-bar">
+                    ${hasConceptCard(q.id) ? `<button type="button" class="panel-link-btn" onclick="switchStudyTab('d-${q.id}', 'card')">切換看「視覺概念圖卡」→</button>` : '<span></span>'}
+                    <button type="button" class="panel-collapse-btn" onclick="closeStudyTabs('d-${q.id}')">收合詳解 ▲</button>
+                  </div>
                 </div>
-                ${q.memory_core ? `
-                  <div class="memory-box-clean">
-                    <strong>核心必背考點：</strong>${q.memory_core}
+                ${hasConceptCard(q.id) ? `
+                  <div class="study-panel" data-panel="card">
+                    ${CONCEPT_CARDS[q.id]}
+                    <div class="panel-bottom-bar">
+                      <button type="button" class="panel-link-btn" onclick="switchStudyTab('d-${q.id}', 'exp')">切換看「黃金詳解」→</button>
+                      <button type="button" class="panel-collapse-btn" onclick="closeStudyTabs('d-${q.id}')">收合圖卡 ▲</button>
+                    </div>
                   </div>
                 ` : ''}
-                ${renderTextbookRefHtml(q.textbook_ref, true)}
-                ${renderConceptCardHtml(q.id)}
               </div>
             ` : `
               <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 18px; margin-top: 14px; font-size: 0.95rem; line-height: 1.7; color: var(--slate-800);">
@@ -38759,6 +38896,34 @@
       `;
     }
 
+    function switchStudyTab(scopeKey, tabName) {
+      const root = document.querySelector(`[data-study-scope="${scopeKey}"]`);
+      if (!root) return;
+      const targetTab = root.querySelector(`.study-tab[data-tab="${tabName}"]`);
+      const isAlreadyActive = targetTab && targetTab.classList.contains('active');
+      if (isAlreadyActive) {
+        closeStudyTabs(scopeKey);
+        return;
+      }
+      root.querySelectorAll('.study-tab').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tabName);
+      });
+      root.querySelectorAll('.study-panel').forEach(el => {
+        el.classList.toggle('active', el.dataset.panel === tabName);
+      });
+      const closeBtn = root.querySelector('.study-tab-close');
+      if (closeBtn) closeBtn.classList.add('visible');
+    }
+
+    function closeStudyTabs(scopeKey) {
+      const root = document.querySelector(`[data-study-scope="${scopeKey}"]`);
+      if (!root) return;
+      root.querySelectorAll('.study-tab').forEach(el => el.classList.remove('active'));
+      root.querySelectorAll('.study-panel').forEach(el => el.classList.remove('active'));
+      const closeBtn = root.querySelector('.study-tab-close');
+      if (closeBtn) closeBtn.classList.remove('visible');
+    }
+
     function toggleBrowserExp(qid) {
       const expEl = document.getElementById('b-exp-' + qid);
       const btnEl = document.getElementById('b-btn-exp-' + qid);
@@ -39515,57 +39680,60 @@
             </div>
             <div class="q-stem">${q.stem}</div>
             <div class="options-group">${optsHtml}</div>
-            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-              <button type="button" id="b-btn-exp-${q.id}" class="btn btn-primary btn-sm" style="font-weight: 700; padding: 7px 14px; border-radius: var(--radius-sm);" onclick="toggleBrowserExp('${q.id}')">
-                ${showAnsDirectly ? '收合答案與黃金詳解 ▲' : '點擊揭曉答案與黃金詳解 ▼'}
-              </button>
-              ${hasConceptCard(q.id) ? `
-                <button type="button" id="b-btn-cc-${q.id}" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 7px 14px; border-radius: var(--radius-sm); border-color: #0284c7; color: #0369a1; background: #f0f9ff;" onclick="toggleBrowserConceptCard('${q.id}')">
-                  🖼️ 視覺概念圖卡 ▼
-                </button>
-              ` : ''}
-            </div>
-            ${hasConceptCard(q.id) ? `
-              <div id="b-cc-${q.id}" style="display: none; margin-top: 12px;">
-                ${CONCEPT_CARDS[q.id]}
-                <div style="margin-top: 8px; text-align: right; max-width: 680px;">
-                  <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 5px 12px; border-radius: var(--radius-sm); border-color: var(--key-blue); color: var(--key-blue);" onclick="toggleBrowserConceptCard('${q.id}')">
-                    🖼️ 收合視覺概念圖卡 ▲
+            <div data-study-scope="b-${q.id}">
+              <div class="study-tab-bar">
+                <div class="study-tabs">
+                  <button type="button" class="study-tab ${showAnsDirectly ? 'active' : ''}" data-tab="exp" onclick="switchStudyTab('b-${q.id}', 'exp')">
+                    揭曉答案與黃金詳解
                   </button>
+                  ${hasConceptCard(q.id) ? `
+                    <button type="button" class="study-tab" data-tab="card" onclick="switchStudyTab('b-${q.id}', 'card')">
+                      視覺概念圖卡
+                    </button>
+                  ` : ''}
                 </div>
+                <button type="button" class="study-tab-close ${showAnsDirectly ? 'visible' : ''}" onclick="closeStudyTabs('b-${q.id}')">收合 ▲</button>
               </div>
-            ` : ''}
-            <div id="b-exp-${q.id}" style="display: ${showAnsDirectly ? 'block' : 'none'};">
-              ${isCleanExpTarget(q.id) ? `
-                <div class="exp-box exp-clean">
-                  <div class="exp-clean-header">
-                    <span>臨床題解</span>
-                    <span>正確答案：<strong>${q.answer}</strong></span>
+              <div id="b-exp-${q.id}" class="study-panel ${showAnsDirectly ? 'active' : ''}" data-panel="exp">
+                ${isCleanExpTarget(q.id) ? `
+                  <div class="exp-box exp-clean" style="margin-top: 0 !important; padding-top: 0 !important; border-top: none !important;">
+                    <div class="exp-clean-header">
+                      <span>臨床題解</span>
+                      <span>正確答案：<strong>${q.answer}</strong></span>
+                    </div>
+                    <div style="color: var(--slate-800); line-height: 1.7;">${formatExplanationHtml(q)}</div>
+                    ${renderTextbookRefHtml(q.textbook_ref, true)}
                   </div>
-                  <div style="color: var(--slate-800); line-height: 1.7;">${formatExplanationHtml(q)}</div>
-                  ${renderTextbookRefHtml(q.textbook_ref, true)}
-                </div>
-                <div class="memory-box memory-box-clean">
-                  <strong>核心必背考點：</strong> ${q.memory_core}
-                </div>
-              ` : `
-                <div class="exp-box">
-                  <div style="font-weight: 700; color: var(--primary); margin-bottom: 4px;">
-                    【臨床題解】（正確答案：<strong style="font-size: 1.1rem;">${q.answer}</strong>）
+                  <div class="memory-box memory-box-clean">
+                    <strong>核心必背考點：</strong> ${q.memory_core}
                   </div>
-                  <div style="color: var(--slate-800); line-height: 1.6; white-space: pre-line;">${q.explanation}</div>
-                  ${renderTextbookRefHtml(q.textbook_ref)}
+                ` : `
+                  <div class="exp-box" style="margin-top: 0;">
+                    <div style="font-weight: 700; color: var(--primary); margin-bottom: 4px;">
+                      【臨床題解】（正確答案：<strong style="font-size: 1.1rem;">${q.answer}</strong>）
+                    </div>
+                    <div style="color: var(--slate-800); line-height: 1.6; white-space: pre-line;">${q.explanation}</div>
+                    ${renderTextbookRefHtml(q.textbook_ref)}
+                  </div>
+                  <div class="memory-box">
+                    <strong>核心必背考點：</strong> ${q.memory_core}
+                  </div>
+                `}
+                <div class="panel-bottom-bar">
+                  ${hasConceptCard(q.id) ? `<button type="button" class="panel-link-btn" onclick="switchStudyTab('b-${q.id}', 'card')">切換看「視覺概念圖卡」→</button>` : '<span></span>'}
+                  <button type="button" class="panel-collapse-btn" onclick="closeStudyTabs('b-${q.id}')">收合詳解 ▲</button>
                 </div>
-                <div class="memory-box">
-                  <strong>核心必背考點：</strong> ${q.memory_core}
-                </div>
-              `}
-              <div style="margin-top: 10px; text-align: right;">
-                <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 6px 14px; border-radius: var(--radius-sm); color: var(--primary); border-color: var(--primary);" onclick="toggleBrowserExp('${q.id}')">
-                  收合答案與黃金詳解 ▲
-                </button>
+                ${renderQuestionInteractiveFooter(q.id)}
               </div>
-              ${renderQuestionInteractiveFooter(q.id)}
+              ${hasConceptCard(q.id) ? `
+                <div id="b-cc-${q.id}" class="study-panel" data-panel="card">
+                  ${CONCEPT_CARDS[q.id]}
+                  <div class="panel-bottom-bar">
+                    <button type="button" class="panel-link-btn" onclick="switchStudyTab('b-${q.id}', 'exp')">切換看「黃金詳解」→</button>
+                    <button type="button" class="panel-collapse-btn" onclick="closeStudyTabs('b-${q.id}')">收合圖卡 ▲</button>
+                  </div>
+                </div>
+              ` : ''}
             </div>
           </div>
         `;
