@@ -2457,7 +2457,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.9</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.10</span> ｜ 
         <a href="guide.html" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -41976,6 +41976,22 @@
       `;
     }
 
+    function handleDirectEntryParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hash = window.location.hash;
+        if (params.get('trial') === '1' || params.get('demo') === '1' || hash === '#trial') {
+          const trialQs = getFreeTrial10Questions();
+          if (trialQs.length > 0) {
+            startUniversalDrill(trialQs, '免費體驗：第一章 流行病學（固定 1～10 題）', false);
+            showToast('已為您開啟「免費體驗 10 題」，作答後即可看完整黃金詳解與圖卡！');
+          }
+        } else if (params.get('browse') === 'trial' || hash === '#browse-trial') {
+          openStudyBrowser('ALL');
+        }
+      } catch (e) {}
+    }
+
     // Initialize Dashboard on Page Load
     showInAppBrowserNoticeIfNeeded();
     handlePaymentReturnParams();
@@ -41983,6 +41999,7 @@
     loadCommunityAndBookmarkState();
     loadPracticePreferences();
     updateVipUI();
+    handleDirectEntryParams();
     initFirebase();
     setTimeout(() => { checkEmailVipAndPaymentConfig().then(updateVipUI); }, 800);
     window.addEventListener('DOMContentLoaded', initFirebase);
