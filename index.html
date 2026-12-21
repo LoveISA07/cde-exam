@@ -2127,6 +2127,7 @@
       <!-- Modal Tabs -->
       <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
         <button class="btn btn-primary btn-sm" id="comm-tab-vip" onclick="switchCommunityAdminTab('VIP')">VIP 會員開通與收款設定</button>
+        <button class="btn btn-outline btn-sm" id="comm-tab-sales" onclick="switchCommunityAdminTab('SALES')">💰 銷售與營收統計</button>
         <button class="btn btn-outline btn-sm" id="comm-tab-issues" onclick="switchCommunityAdminTab('ISSUES')">待處理問題回報 (<span id="modal-issue-tab-count">0</span>)</button>
         <button class="btn btn-outline btn-sm" id="comm-tab-feed" onclick="switchCommunityAdminTab('FEED')">最新討論串與共筆動態</button>
       </div>
@@ -2457,7 +2458,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.10</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.11</span> ｜ 
         <a href="guide.html" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -41016,7 +41017,7 @@
 
     function switchCommunityAdminTab(tab) {
       currentAdminTab = tab;
-      ['vip', 'issues', 'feed'].forEach(t => {
+      ['vip', 'sales', 'issues', 'feed'].forEach(t => {
         const btn = document.getElementById(`comm-tab-${t}`);
         if (btn) {
           btn.className = (t.toUpperCase() === tab) ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
@@ -41025,7 +41026,240 @@
       renderCommunityAdminBody();
       if (tab === 'ISSUES') {
         loadCloudReportedIssues(false);
+      } else if (tab === 'SALES') {
+        loadAdminOrdersList(false);
       }
+    }
+
+    let adminOrdersCache = null;
+    let adminOrdersLoading = false;
+    let adminSalesMonthFilter = 'ALL';
+    let adminSalesStatusFilter = 'PAID';
+
+    function formatTwDateParts(isoStr) {
+      if (!isoStr) return { month: '', day: '', full: '' };
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return { month: '', day: '', full: String(isoStr) };
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(d);
+      const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
+      const y = get('year'), m = get('month'), day = get('day'), hh = get('hour'), mm = get('minute');
+      return {
+        month: `${y}-${m}`,
+        day: `${y}-${m}-${day}`,
+        full: `${y}-${m}-${day} ${hh}:${mm}`
+      };
+    }
+
+    async function loadAdminOrdersList(force = false) {
+      if (!firestoreDb || !currentAuthUser || !isCurrentUserAdmin()) return;
+      if (adminOrdersLoading) return;
+      if (adminOrdersCache !== null && !force) return;
+      adminOrdersLoading = true;
+      if (currentAdminTab === 'SALES') renderCommunityAdminBody();
+      try {
+        const snap = await firestoreDb.collection('cde_orders').limit(1000).get();
+        const list = [];
+        snap.forEach(doc => {
+          const d = doc.data() || {};
+          const timeIso = d.paidAt || d.createdAt || '';
+          const tw = formatTwDateParts(timeIso);
+          list.push({
+            orderNo: d.orderNo || doc.id,
+            email: String(d.email || '').toLowerCase(),
+            plan: d.plan || '',
+            planName: d.planName || (d.plan === '2M' ? '2個月VIP(200元)' : '1個月VIP(110元)'),
+            days: Number(d.days || 30),
+            amount: Number(d.amount || 0),
+            status: String(d.status || 'PENDING').toUpperCase(),
+            paymentType: d.paymentType || '',
+            tradeNo: d.tradeNo || '',
+            timeIso,
+            twMonth: tw.month,
+            twDay: tw.day,
+            twFull: tw.full
+          });
+        });
+        list.sort((a, b) => String(b.timeIso).localeCompare(String(a.timeIso)));
+        adminOrdersCache = list;
+      } catch (e) {
+        console.warn('Failed to load orders:', e);
+        if (adminOrdersCache === null) adminOrdersCache = [];
+        showToast('讀取訂單失敗：' + (e.message || '請確認管理員權限'));
+      } finally {
+        adminOrdersLoading = false;
+        if (currentAdminTab === 'SALES') renderCommunityAdminBody();
+      }
+    }
+
+    function renderSalesAdminTab(body) {
+      const orders = adminOrdersCache || [];
+      const paidOrders = orders.filter(o => o.status === 'PAID');
+      const pendingCount = orders.filter(o => o.status !== 'PAID').length;
+      const nowTw = formatTwDateParts(new Date().toISOString());
+
+      const totalCount = paidOrders.length;
+      const totalRevenue = paidOrders.reduce((sum, o) => sum + o.amount, 0);
+      const monthPaid = paidOrders.filter(o => o.twMonth === nowTw.month);
+      const monthRevenue = monthPaid.reduce((sum, o) => sum + o.amount, 0);
+      const todayPaid = paidOrders.filter(o => o.twDay === nowTw.day);
+      const todayRevenue = todayPaid.reduce((sum, o) => sum + o.amount, 0);
+
+      // 按月分組統計（僅計入 PAID 已付款訂單）
+      const monthlyMap = new Map();
+      paidOrders.forEach(o => {
+        const key = o.twMonth || '未知月份';
+        if (!monthlyMap.has(key)) {
+          monthlyMap.set(key, { month: key, count: 0, plan1M: 0, plan2M: 0, other: 0, revenue: 0 });
+        }
+        const row = monthlyMap.get(key);
+        row.count += 1;
+        row.revenue += o.amount;
+        if (o.plan === '1M' || o.days === 30) row.plan1M += 1;
+        else if (o.plan === '2M' || o.days === 60) row.plan2M += 1;
+        else row.other += 1;
+      });
+      const monthlyRows = Array.from(monthlyMap.values()).sort((a, b) => b.month.localeCompare(a.month));
+
+      const allMonthsSet = new Set(orders.map(o => o.twMonth).filter(Boolean));
+      const monthOptions = Array.from(allMonthsSet).sort((a, b) => b.localeCompare(a));
+
+      const filteredOrders = orders.filter(o => {
+        if (adminSalesStatusFilter === 'PAID' && o.status !== 'PAID') return false;
+        if (adminSalesStatusFilter === 'PENDING' && o.status === 'PAID') return false;
+        if (adminSalesMonthFilter !== 'ALL' && o.twMonth !== adminSalesMonthFilter) return false;
+        return true;
+      });
+
+      const loadingBanner = adminOrdersLoading
+        ? `<div style="padding: 12px; text-align: center; color: var(--slate-500); font-size: 0.86rem;">⏳ 正在從雲端載入藍新訂單紀錄...</div>`
+        : '';
+
+      const monthlyTableHtml = monthlyRows.length === 0
+        ? `<div style="padding: 16px; text-align: center; color: var(--slate-500); font-size: 0.85rem; background: var(--slate-50); border-radius: 8px;">尚無已付款訂單紀錄</div>`
+        : `
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--slate-200); text-align: left; color: var(--slate-600);">
+                  <th style="padding: 8px 10px;">月份</th>
+                  <th style="padding: 8px 10px;">成交筆數</th>
+                  <th style="padding: 8px 10px;">1 個月 (110元)</th>
+                  <th style="padding: 8px 10px;">2 個月 (200元)</th>
+                  <th style="padding: 8px 10px; text-align: right;">當月營收</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${monthlyRows.map(r => `
+                  <tr style="border-bottom: 1px solid var(--slate-100);">
+                    <td style="padding: 9px 10px; font-weight: 700; color: var(--slate-900);">${escapeHtml(r.month)}</td>
+                    <td style="padding: 9px 10px;">${r.count} 筆</td>
+                    <td style="padding: 9px 10px;">${r.plan1M}</td>
+                    <td style="padding: 9px 10px;">${r.plan2M}${r.other ? ` (+${r.other})` : ''}</td>
+                    <td style="padding: 9px 10px; text-align: right; font-weight: 800; color: #2870C0;">NT$ ${r.revenue.toLocaleString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+      const ordersTableHtml = filteredOrders.length === 0
+        ? `<div style="padding: 18px; text-align: center; color: var(--slate-500); font-size: 0.85rem; background: var(--slate-50); border-radius: 8px;">目前篩選條件下無訂單明細</div>`
+        : `
+          <div style="overflow-x: auto; max-height: 360px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+              <thead style="position: sticky; top: 0; background: #fff; z-index: 1;">
+                <tr style="border-bottom: 2px solid var(--slate-200); text-align: left; color: var(--slate-600);">
+                  <th style="padding: 8px 8px;">時間 (台灣)</th>
+                  <th style="padding: 8px 8px;">狀態</th>
+                  <th style="padding: 8px 8px;">買家 Email</th>
+                  <th style="padding: 8px 8px;">方案／金額</th>
+                  <th style="padding: 8px 8px;">付款方式／單號</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredOrders.map(o => {
+                  const isPaid = o.status === 'PAID';
+                  return `
+                    <tr style="border-bottom: 1px solid var(--slate-100);">
+                      <td style="padding: 8px 8px; white-space: nowrap; color: var(--slate-600);">${escapeHtml(o.twFull || '—')}</td>
+                      <td style="padding: 8px 8px; white-space: nowrap;">
+                        <span style="display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; background: ${isPaid ? '#dcfce7' : '#f1f5f9'}; color: ${isPaid ? '#166534' : '#64748b'};">
+                          ${isPaid ? '已付款' : '待付款'}
+                        </span>
+                      </td>
+                      <td style="padding: 8px 8px; color: var(--slate-900); font-weight: 600;">${escapeHtml(o.email || '—')}</td>
+                      <td style="padding: 8px 8px; white-space: nowrap;">
+                        <span style="font-weight: 700; color: var(--slate-800);">${escapeHtml(o.planName)}</span>
+                        <span style="color: #2870C0; font-weight: 800; margin-left: 4px;">$${o.amount}</span>
+                      </td>
+                      <td style="padding: 8px 8px; color: var(--slate-500); font-size: 0.76rem;">
+                        ${escapeHtml(o.paymentType || 'NewebPay')} · ${escapeHtml(o.orderNo)}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+      body.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 0.84rem; color: var(--slate-600);">☁️ 藍新金流即時訂單統計（未付款／跳出結帳共 ${pendingCount} 筆不計入營收）</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminOrdersList(true)">🔄 重新整理訂單</button>
+        </div>
+        ${loadingBanner}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px;">
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 0.76rem; color: #1e40af; font-weight: 700;">累計總營收</div>
+            <div style="font-size: 1.32rem; font-weight: 900; color: #2870C0; margin-top: 2px;">NT$ ${totalRevenue.toLocaleString()}</div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 0.76rem; color: var(--slate-500); font-weight: 700;">總銷售數量</div>
+            <div style="font-size: 1.32rem; font-weight: 900; color: var(--slate-900); margin-top: 2px;">${totalCount} 筆</div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 0.76rem; color: var(--slate-500); font-weight: 700;">本月 (${escapeHtml(nowTw.month)})</div>
+            <div style="font-size: 1.12rem; font-weight: 900; color: var(--slate-900); margin-top: 2px;">${monthPaid.length} 筆 · $${monthRevenue.toLocaleString()}</div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 0.76rem; color: var(--slate-500); font-weight: 700;">今日 (${escapeHtml(nowTw.day.slice(5))})</div>
+            <div style="font-size: 1.12rem; font-weight: 900; color: var(--slate-900); margin-top: 2px;">${todayPaid.length} 筆 · $${todayRevenue.toLocaleString()}</div>
+          </div>
+        </div>
+
+        <div style="background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+          <div style="font-weight: 800; color: var(--slate-900); font-size: 0.94rem; margin-bottom: 10px;">📊 每月銷售統計</div>
+          ${monthlyTableHtml}
+        </div>
+
+        <div style="background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <div style="font-weight: 800; color: var(--slate-900); font-size: 0.94rem;">🧾 訂單明細（${filteredOrders.length} 筆）</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <select style="padding: 4px 8px; border: 1px solid var(--slate-300); border-radius: 6px; font-size: 0.8rem;" onchange="adminSalesMonthFilter=this.value; renderCommunityAdminBody();">
+                <option value="ALL" ${adminSalesMonthFilter === 'ALL' ? 'selected' : ''}>全部月份</option>
+                ${monthOptions.map(m => `<option value="${escapeHtml(m)}" ${adminSalesMonthFilter === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+              </select>
+              <select style="padding: 4px 8px; border: 1px solid var(--slate-300); border-radius: 6px; font-size: 0.8rem;" onchange="adminSalesStatusFilter=this.value; renderCommunityAdminBody();">
+                <option value="PAID" ${adminSalesStatusFilter === 'PAID' ? 'selected' : ''}>僅看已付款</option>
+                <option value="ALL" ${adminSalesStatusFilter === 'ALL' ? 'selected' : ''}>全部狀態</option>
+                <option value="PENDING" ${adminSalesStatusFilter === 'PENDING' ? 'selected' : ''}>僅看未付款</option>
+              </select>
+            </div>
+          </div>
+          ${ordersTableHtml}
+        </div>
+      `;
     }
 
     function renderCommunityAdminBody() {
@@ -41034,6 +41268,11 @@
 
       if (currentAdminTab === 'VIP') {
         renderVipAdminTab(body);
+        return;
+      }
+
+      if (currentAdminTab === 'SALES') {
+        renderSalesAdminTab(body);
         return;
       }
 
