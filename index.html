@@ -2458,7 +2458,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.11</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.12</span> ｜ 
         <a href="guide.html" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -41131,9 +41131,37 @@
       const allMonthsSet = new Set(orders.map(o => o.twMonth).filter(Boolean));
       const monthOptions = Array.from(allMonthsSet).sort((a, b) => b.localeCompare(a));
 
+      // 統計每個買家 Email 的已付款次數與間隔（偵測續購／疑似短時間重複訂購）
+      const buyerPaidMap = new Map();
+      paidOrders.forEach(o => {
+        const em = o.email || '(無 Email)';
+        if (!buyerPaidMap.has(em)) buyerPaidMap.set(em, []);
+        buyerPaidMap.get(em).push(o);
+      });
+      const repeatBuyers = [];
+      buyerPaidMap.forEach((arr, em) => {
+        if (arr.length >= 2) {
+          const sorted = [...arr].sort((a, b) => String(b.timeIso).localeCompare(String(a.timeIso)));
+          const tLatest = new Date(sorted[0].timeIso).getTime();
+          const tPrev = new Date(sorted[1].timeIso).getTime();
+          const gapHours = (!isNaN(tLatest) && !isNaN(tPrev)) ? Math.abs(tLatest - tPrev) / (1000 * 60 * 60) : null;
+          repeatBuyers.push({
+            email: em,
+            count: arr.length,
+            totalAmount: arr.reduce((s, x) => s + x.amount, 0),
+            latestFull: sorted[0].twFull,
+            gapHours,
+            isShortRepeat: gapHours !== null && gapHours < 24
+          });
+        }
+      });
+      repeatBuyers.sort((a, b) => b.count - a.count || b.totalAmount - a.totalAmount);
+      const repeatEmailSet = new Set(repeatBuyers.map(r => r.email));
+
       const filteredOrders = orders.filter(o => {
         if (adminSalesStatusFilter === 'PAID' && o.status !== 'PAID') return false;
         if (adminSalesStatusFilter === 'PENDING' && o.status === 'PAID') return false;
+        if (adminSalesStatusFilter === 'REPEAT' && (o.status !== 'PAID' || !repeatEmailSet.has(o.email || '(無 Email)'))) return false;
         if (adminSalesMonthFilter !== 'ALL' && o.twMonth !== adminSalesMonthFilter) return false;
         return true;
       });
@@ -41188,6 +41216,10 @@
               <tbody>
                 ${filteredOrders.map(o => {
                   const isPaid = o.status === 'PAID';
+                  const paidCount = isPaid ? (buyerPaidMap.get(o.email || '(無 Email)') || []).length : 0;
+                  const repeatBadge = paidCount >= 2
+                    ? `<span style="display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #b45309;">重複 ×${paidCount}</span>`
+                    : '';
                   return `
                     <tr style="border-bottom: 1px solid var(--slate-100);">
                       <td style="padding: 8px 8px; white-space: nowrap; color: var(--slate-600);">${escapeHtml(o.twFull || '—')}</td>
@@ -41196,7 +41228,7 @@
                           ${isPaid ? '已付款' : '待付款'}
                         </span>
                       </td>
-                      <td style="padding: 8px 8px; color: var(--slate-900); font-weight: 600;">${escapeHtml(o.email || '—')}</td>
+                      <td style="padding: 8px 8px; color: var(--slate-900); font-weight: 600;">${escapeHtml(o.email || '—')}${repeatBadge}</td>
                       <td style="padding: 8px 8px; white-space: nowrap;">
                         <span style="font-weight: 700; color: var(--slate-800);">${escapeHtml(o.planName)}</span>
                         <span style="color: #2870C0; font-weight: 800; margin-left: 4px;">$${o.amount}</span>
@@ -41235,6 +41267,44 @@
             <div style="font-size: 0.76rem; color: var(--slate-500); font-weight: 700;">今日 (${escapeHtml(nowTw.day.slice(5))})</div>
             <div style="font-size: 1.12rem; font-weight: 900; color: var(--slate-900); margin-top: 2px;">${todayPaid.length} 筆 · $${todayRevenue.toLocaleString()}</div>
           </div>
+          <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 0.76rem; color: var(--slate-500); font-weight: 700;">重複訂購帳號</div>
+            <div style="font-size: 1.12rem; font-weight: 900; color: ${repeatBuyers.length > 0 ? '#b45309' : 'var(--slate-900)'}; margin-top: 2px;">${repeatBuyers.length} 個帳號</div>
+          </div>
+        </div>
+
+        <div style="background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+          <div style="font-weight: 800; color: var(--slate-900); font-size: 0.94rem; margin-bottom: 8px;">🔁 重複訂購帳號偵測（已付款 ≧ 2 次）</div>
+          ${repeatBuyers.length === 0
+            ? `<div style="font-size: 0.84rem; color: var(--slate-500);">目前尚無重複訂購（已付款 2 次以上）的帳號。</div>`
+            : `<div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.83rem;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid var(--slate-200); text-align: left; color: var(--slate-600);">
+                      <th style="padding: 7px 8px;">買家 Email</th>
+                      <th style="padding: 7px 8px;">已付款次數</th>
+                      <th style="padding: 7px 8px;">累計金額</th>
+                      <th style="padding: 7px 8px;">最近購買與間隔提醒</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${repeatBuyers.map(r => `
+                      <tr style="border-bottom: 1px solid var(--slate-100);">
+                        <td style="padding: 8px 8px; font-weight: 700; color: var(--slate-900);">${escapeHtml(r.email)}</td>
+                        <td style="padding: 8px 8px; font-weight: 800; color: #b45309;">${r.count} 次</td>
+                        <td style="padding: 8px 8px; font-weight: 700; color: #2870C0;">NT$ ${r.totalAmount.toLocaleString()}</td>
+                        <td style="padding: 8px 8px; font-size: 0.78rem; color: var(--slate-600);">
+                          ${escapeHtml(r.latestFull || '—')}
+                          ${r.isShortRepeat
+                            ? `<span style="display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #fee2e2; color: #dc2626; font-weight: 800;">⚠️ 24 小時內連刷（間隔 ${r.gapHours.toFixed(1)}h）</span>`
+                            : (r.gapHours !== null ? `<span style="margin-left: 6px; color: var(--slate-500);">（距前次約 ${Math.round(r.gapHours / 24)} 天）</span>` : '')}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>`
+          }
         </div>
 
         <div style="background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
@@ -41252,6 +41322,7 @@
               </select>
               <select style="padding: 4px 8px; border: 1px solid var(--slate-300); border-radius: 6px; font-size: 0.8rem;" onchange="adminSalesStatusFilter=this.value; renderCommunityAdminBody();">
                 <option value="PAID" ${adminSalesStatusFilter === 'PAID' ? 'selected' : ''}>僅看已付款</option>
+                <option value="REPEAT" ${adminSalesStatusFilter === 'REPEAT' ? 'selected' : ''}>僅看重複訂購帳號</option>
                 <option value="ALL" ${adminSalesStatusFilter === 'ALL' ? 'selected' : ''}>全部狀態</option>
                 <option value="PENDING" ${adminSalesStatusFilter === 'PENDING' ? 'selected' : ''}>僅看未付款</option>
               </select>
