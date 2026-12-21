@@ -2458,7 +2458,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.12</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.13</span> ｜ 
         <a href="guide.html" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -41036,6 +41036,24 @@
     let adminSalesMonthFilter = 'ALL';
     let adminSalesStatusFilter = 'PAID';
 
+    function formatPaymentMethodLabel(pt) {
+      const code = String(pt || '').trim().toUpperCase();
+      const map = {
+        CREDIT: '信用卡',
+        VACC: 'ATM 轉帳',
+        WEBATM: 'WebATM',
+        CVS: '超商代碼',
+        BARCODE: '超商條碼',
+        LINEPAY: 'LINE Pay',
+        TWQR: 'TWQR',
+        APPLEPAY: 'Apple Pay',
+        GOOGLEPAY: 'Google Pay',
+        SAMSUNGPAY: 'Samsung Pay'
+      };
+      if (!code) return '待確認';
+      return map[code] || code;
+    }
+
     function formatTwDateParts(isoStr) {
       if (!isoStr) return { month: '', day: '', full: '' };
       const d = new Date(isoStr);
@@ -41158,6 +41176,16 @@
       repeatBuyers.sort((a, b) => b.count - a.count || b.totalAmount - a.totalAmount);
       const repeatEmailSet = new Set(repeatBuyers.map(r => r.email));
 
+      // 統計各付款方式筆數（僅計入已付款 PAID）
+      const methodCountMap = new Map();
+      paidOrders.forEach(o => {
+        const label = formatPaymentMethodLabel(o.paymentType);
+        methodCountMap.set(label, (methodCountMap.get(label) || 0) + 1);
+      });
+      const methodSummaryStr = methodCountMap.size > 0
+        ? Array.from(methodCountMap.entries()).map(([k, v]) => `${k} ${v} 筆`).join(' ・ ')
+        : '尚無已付款紀錄';
+
       const filteredOrders = orders.filter(o => {
         if (adminSalesStatusFilter === 'PAID' && o.status !== 'PAID') return false;
         if (adminSalesStatusFilter === 'PENDING' && o.status === 'PAID') return false;
@@ -41234,7 +41262,8 @@
                         <span style="color: #2870C0; font-weight: 800; margin-left: 4px;">$${o.amount}</span>
                       </td>
                       <td style="padding: 8px 8px; color: var(--slate-500); font-size: 0.76rem;">
-                        ${escapeHtml(o.paymentType || 'NewebPay')} · ${escapeHtml(o.orderNo)}
+                        <span style="display: inline-block; padding: 1px 7px; border-radius: 6px; background: #eff6ff; color: #1d4ed8; font-weight: 700; margin-right: 4px;">${escapeHtml(formatPaymentMethodLabel(o.paymentType))}</span>
+                        <span>${escapeHtml(o.orderNo)}</span>
                       </td>
                     </tr>
                   `;
@@ -41246,7 +41275,7 @@
 
       body.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
-          <span style="font-size: 0.84rem; color: var(--slate-600);">☁️ 藍新金流即時訂單統計（未付款／跳出結帳共 ${pendingCount} 筆不計入營收）</span>
+          <span style="font-size: 0.84rem; color: var(--slate-600);">☁️ 藍新金流即時訂單統計（付款方式：<strong>${escapeHtml(methodSummaryStr)}</strong> ｜ 未付款共 ${pendingCount} 筆不計入營收）</span>
           <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminOrdersList(true)">🔄 重新整理訂單</button>
         </div>
         ${loadingBanner}
