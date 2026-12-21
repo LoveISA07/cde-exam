@@ -421,6 +421,44 @@
       line-height: 1.8 !important;
       color: var(--slate-700) !important;
     }
+    .exp-bg-para {
+      margin: 0 0 10px 0;
+      line-height: 1.8;
+    }
+    .exp-bg-para:last-child {
+      margin-bottom: 0;
+    }
+    .exp-bg-list {
+      margin: 6px 0 10px 0;
+      padding: 0;
+    }
+    .exp-bg-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 7px;
+      padding-left: 6px;
+      line-height: 1.75;
+    }
+    .exp-bg-item:last-child {
+      margin-bottom: 0;
+    }
+    .exp-bg-num {
+      flex: 0 0 auto;
+      font-weight: 800;
+      color: var(--key-blue);
+      font-size: 0.88rem;
+    }
+    .exp-bg-takeaway {
+      margin-top: 10px;
+      padding: 4px 0 4px 12px;
+      border-left: 2.5px solid var(--key-blue);
+      color: var(--slate-800);
+      line-height: 1.75;
+    }
+    .exp-bg-takeaway strong {
+      color: var(--key-blue);
+    }
     .exp-clean [style*="background:#e2e8f0"],
     .exp-clean [style*="background: #e2e8f0"] {
       background: transparent !important;
@@ -2416,7 +2454,7 @@
       </details>
 
       <div style="margin-top: 10px; font-size: 0.78rem; color: var(--slate-500); border-top: 1px dashed var(--slate-200); padding-top: 12px;">
-        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.5</span> ｜ 
+        系統版本：<span id="app-footer-version" style="font-weight: 700; color: #166534;">v2026.12.21.6</span> ｜ 
         <a href="javascript:void(0)" onclick="openUserGuideModal()" style="color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer;">使用教學</a> ｜ 
         永久網址：<a href="https://cde.isa-studio.com/" style="color: var(--primary); text-decoration: underline; font-weight: 600;">https://cde.isa-studio.com/</a>
       </div>
@@ -39134,6 +39172,156 @@
       return s ? '  ' + s : '';
     }
 
+    function balanceStrongTags(str) {
+      let openCount = 0;
+      return str.replace(/<\/?strong>/gi, (tag) => {
+        if (tag.toLowerCase() === '<strong>') {
+          openCount++;
+          return tag;
+        }
+        if (openCount > 0) {
+          openCount--;
+          return tag;
+        }
+        return '';
+      }) + (openCount > 0 ? '</strong>'.repeat(openCount) : '');
+    }
+
+    function splitProseSentences(htmlStr, maxLen = 145) {
+      const plain = htmlStr.replace(/<[^>]+>/g, '');
+      if (plain.length <= 165) {
+        return `<p class="exp-bg-para">${balanceStrongTags(htmlStr)}</p>`;
+      }
+      // 僅在 <strong> 標籤外部的句號（。）處切分
+      const sentences = [];
+      let buf = '';
+      let inStrong = 0;
+      for (let i = 0; i < htmlStr.length; i++) {
+        if (htmlStr.slice(i, i + 8).toLowerCase() === '<strong>') {
+          inStrong++;
+          buf += htmlStr.slice(i, i + 8);
+          i += 7;
+          continue;
+        }
+        if (htmlStr.slice(i, i + 9).toLowerCase() === '</strong>') {
+          if (inStrong > 0) inStrong--;
+          buf += htmlStr.slice(i, i + 9);
+          i += 8;
+          continue;
+        }
+        const ch = htmlStr[i];
+        buf += ch;
+        if (ch === '。' && inStrong === 0) {
+          sentences.push(buf.trim());
+          buf = '';
+        }
+      }
+      if (buf.trim()) sentences.push(buf.trim());
+      if (sentences.length <= 1) {
+        return `<p class="exp-bg-para">${balanceStrongTags(htmlStr)}</p>`;
+      }
+      const chunks = [];
+      let current = '';
+      sentences.forEach((s) => {
+        const curPlain = current.replace(/<[^>]+>/g, '').length;
+        const sPlain = s.replace(/<[^>]+>/g, '').length;
+        if (current && curPlain + sPlain > maxLen && curPlain >= 45) {
+          chunks.push(current);
+          current = s;
+        } else {
+          current += s;
+        }
+      });
+      if (current) {
+        const lastPlain = current.replace(/<[^>]+>/g, '').length;
+        if (chunks.length > 0 && lastPlain < 35) {
+          chunks[chunks.length - 1] += current;
+        } else {
+          chunks.push(current);
+        }
+      }
+      return chunks.map(c => `<p class="exp-bg-para">${balanceStrongTags(c)}</p>`).join('');
+    }
+
+    function extractTakeawaySentence(htmlStr) {
+      // 僅在 <strong> 外部尋找結語句（避免切斷粗體標籤）
+      const takeawayRe = /([。；])\s*((?:因此|故|總結|綜上|臨床上|臨床提醒|課本特別指出|課本強調|值得注意的是|特別提醒|整體而言|換言之)[^]*)$/;
+      const m = htmlStr.match(takeawayRe);
+      if (!m) return { body: htmlStr, takeaway: '' };
+      const idx = m.index;
+      const before = htmlStr.slice(0, idx + 1).trim();
+      const after = m[2].trim();
+      const beforePlain = before.replace(/<[^>]+>/g, '').trim();
+      const afterPlain = after.replace(/<[^>]+>/g, '').trim();
+      // 確認 <strong> 沒有跨過切分點
+      const openBefore = (before.match(/<strong>/gi) || []).length;
+      const closeBefore = (before.match(/<\/strong>/gi) || []).length;
+      if (openBefore !== closeBefore) return { body: htmlStr, takeaway: '' };
+      if (beforePlain.length >= 50 && afterPlain.length >= 18) {
+        return { body: before, takeaway: after };
+      }
+      return { body: htmlStr, takeaway: '' };
+    }
+
+    function formatBackgroundBlockHtml(rawHtml) {
+      if (!rawHtml || typeof rawHtml !== 'string') return rawHtml || '';
+      let work = rawHtml.replace(/<br\s*\/?>/gi, '\n').trim();
+      // 若為跨行文字，先合併成單一分析流再交由段落／條列規則處理
+      const rawLines = work.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (rawLines.length > 1) {
+        return rawLines.map(l => formatBackgroundBlockHtml(l)).join('');
+      }
+
+      // 將 <strong>① 移為 ① <strong>，避免切分時破壞粗體標籤
+      work = work.replace(/<strong>\s*([①②③④⑤⑥]|\([1-9]\))\s*/gi, '$1 <strong>');
+
+      const { body, takeaway } = extractTakeawaySentence(work);
+
+      // 偵測行內條列（至少 2 個以上 ①②③ 或 (1)(2)(3)）
+      const circledMatches = body.match(/[①②③④⑤⑥]/g) || [];
+      const parenMatches = body.match(/(?:^|[；：。，\s])\(([1-9])\)/g) || [];
+      const useCircled = circledMatches.length >= 2;
+      const useParen = !useCircled && parenMatches.length >= 2;
+
+      let outHtml = '';
+      if (useCircled || useParen) {
+        const splitRe = useCircled
+          ? /(?=[①②③④⑤⑥])/g
+          : /(?:^|(?<=[；：。，\s]))(?=\([1-9]\))/g;
+        const parts = body.split(splitRe).map(s => s.trim()).filter(Boolean);
+        const itemHeadRe = useCircled ? /^([①②③④⑤⑥])\s*([\s\S]*)$/ : /^\(([1-9])\)\s*([\s\S]*)$/;
+        let intro = '';
+        const items = [];
+        parts.forEach((p) => {
+          const hm = p.match(itemHeadRe);
+          if (hm) {
+            const label = useCircled ? hm[1] : `(${hm[1]})`;
+            const itemContent = hm[2].replace(/^[；，\s]+/, '').trim();
+            items.push({ label, content: balanceStrongTags(itemContent) });
+          } else if (items.length === 0) {
+            intro += p;
+          } else {
+            items[items.length - 1].content = balanceStrongTags(items[items.length - 1].content + ' ' + p);
+          }
+        });
+        if (intro) {
+          outHtml += splitProseSentences(intro);
+        }
+        if (items.length > 0) {
+          outHtml += '<div class="exp-bg-list">' + items.map(it =>
+            `<div class="exp-bg-item"><span class="exp-bg-num">${it.label}</span><span>${it.content}</span></div>`
+          ).join('') + '</div>';
+        }
+      } else {
+        outHtml += splitProseSentences(body);
+      }
+
+      if (takeaway) {
+        outHtml += `<div class="exp-bg-takeaway">${balanceStrongTags(takeaway)}</div>`;
+      }
+      return outHtml;
+    }
+
     function formatExplanationHtml(q) {
       let html = String(q && q.explanation || '');
       if (!isCleanExpTarget(q && q.id)) return html;
@@ -39152,6 +39340,9 @@
             return `<div class="exp-option-item exp-option-is-answer">${inner}</div>`;
           }
           return match;
+        });
+        html = html.replace(/(背景知識與臨床重點[\s\S]*?<\/div>\s*<div[^>]*>)([\s\S]*?)(<\/div>)/, (m, head, bgBody, tail) => {
+          return `${head}${formatBackgroundBlockHtml(bgBody)}${tail}`;
         });
         return html;
       }
@@ -39200,7 +39391,10 @@
           return;
         }
 
-        outBlocks.push(`<div style="margin-bottom: 8px; color: var(--slate-600); font-size: 0.88rem; line-height: 1.7;">${line}</div>`);
+        const formattedLine = (line.length > 140 || /[①②③]/.test(line) || /\([1-9]\)/.test(line))
+          ? formatBackgroundBlockHtml(line)
+          : line;
+        outBlocks.push(`<div style="margin-bottom: 8px; color: var(--slate-600); font-size: 0.88rem; line-height: 1.7;">${formattedLine}</div>`);
       });
 
       return outBlocks.join('');
